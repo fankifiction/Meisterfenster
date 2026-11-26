@@ -22,20 +22,44 @@ jobs:
       - name: Publish app
         run: dotnet publish Wochenplanung.Presentation/Wochenplanung.Presentation.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          $v = $props.Project.PropertyGroup.MeisterfensterVersion
+          if (-not $v) { $v = "2.0.0" }
+          "value=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Copy-Item Anleitung_Meisterfenster.txt publish\Anleitung_Meisterfenster.txt -Force
+          @(
+            "Meisterfenster 2 Wochenplanung"
+            "Version: $v"
+            "Build: $(Get-Date -Format 'yyyy-MM-dd')"
+            ""
+            "Start: Wochenplanung.Presentation.exe"
+            "Auf einer Freigabe: Meisterfenster-Starten.bat (nicht die EXE)"
+          ) | Set-Content -Path publish\VERSION.txt -Encoding UTF8
+          Compress-Archive -Path publish\* -DestinationPath Meisterfenster-Weitergabe.zip -CompressionLevel Optimal
+
       - name: Build installer
         uses: Minionguyjpro/Inno-Setup-Action@v1.2.5
         with:
           path: installer/Meisterfenster.iss
+          options: /DMyAppVersion=${{ steps.version.outputs.value }}
 
       - name: Upload setup artifact
         uses: actions/upload-artifact@v4
         with:
           name: Meisterfenster-Setup
-          path: installer/output/*.exe
+          path: |
+            installer/output/*.exe
+            Meisterfenster-Weitergabe.zip
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: installer/output/Meisterfenster_Setup.exe
+          files: |
+            installer/output/Meisterfenster_Setup.exe
+            Meisterfenster-Weitergabe.zip
           generate_release_notes: true
           fail_on_unmatched_files: false
