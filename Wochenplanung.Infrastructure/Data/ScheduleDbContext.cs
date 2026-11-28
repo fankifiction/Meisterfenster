@@ -53,6 +53,8 @@ public class ScheduleDbContext : DbContext
             entity.HasKey(t => t.Id);
             entity.Property(t => t.Description).IsRequired().HasMaxLength(500);
             entity.Property(t => t.DisplayOrder).HasDefaultValue(0);
+            entity.Property(t => t.IsPending).HasDefaultValue(false);
+            entity.Property(t => t.CreatedAt).HasDefaultValue(new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         });
     }
 }

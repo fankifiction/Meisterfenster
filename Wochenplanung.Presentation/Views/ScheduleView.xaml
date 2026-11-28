@@ -565,8 +565,36 @@
                         <RowDefinition Height="*" MinHeight="80"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="{Binding TxtStandardTasks}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" 
-                               FontSize="13" Margin="0,0,0,8"/>
+                    <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                        <Button Content="{Binding TxtStandardTasks}" Command="{Binding ShowStandardTemplateListCommand}"
+                                Margin="0,0,6,4" Padding="8,6" FontSize="12" MinWidth="0">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ShowPendingTemplates}" Value="False">
+                                            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Content="{Binding TxtPendingTasks}" Command="{Binding ShowPendingTemplateListCommand}"
+                                Margin="0,0,0,4" Padding="8,6" FontSize="12" MinWidth="0">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ShowPendingTemplates}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </WrapPanel>
                     <TextBlock Grid.Row="1" Text="{Binding TxtTemplateHint}" 
                                Foreground="{DynamicResource TextPrimaryBrush}" Opacity="0.9" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
                     <ListBox Grid.Row="2" x:Name="DefaultTasksList" ItemsSource="{Binding DefaultTasks}" 
@@ -636,7 +664,8 @@
                                         CornerRadius="6" Padding="4,4,8,4" Margin="0" Cursor="Hand"
                                         PreviewMouseLeftButtonDown="TemplateItem_PreviewMouseLeftButtonDown"
                                         MouseMove="TemplateItem_MouseMove"
-                                        PreviewMouseLeftButtonUp="TemplateItem_PreviewMouseLeftButtonUp">
+                                        PreviewMouseLeftButtonUp="TemplateItem_PreviewMouseLeftButtonUp"
+                                        ContextMenuOpening="TemplateChip_ContextMenuOpening">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>

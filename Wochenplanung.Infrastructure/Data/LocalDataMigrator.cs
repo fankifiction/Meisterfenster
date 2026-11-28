@@ -162,6 +162,8 @@ public static class LocalDataMigrator
                     Type = template.Type,
                     Color = template.Color,
                     IsFavorite = template.IsFavorite,
+                    IsPending = template.IsPending,
+                    CreatedAt = template.CreatedAt == default ? DateTime.UtcNow : template.CreatedAt,
                     DisplayOrder = template.DisplayOrder
                 });
             }

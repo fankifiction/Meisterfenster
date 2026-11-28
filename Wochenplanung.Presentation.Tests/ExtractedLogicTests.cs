@@ -302,3 +302,18 @@ public sealed class TimeTextTests
         Assert.False(TimeText.TryParse(input, out _));
     }
 }
+
+public sealed class TaskTemplateSortTests
+{
+    [Fact]
+    public void SortTemplates_PutsNewestNonFavoritesFirstAfterFavorites()
+    {
+        var older = new TaskTemplate { Description = "Alt", CreatedAt = new DateTime(2026, 1, 1) };
+        var newer = new TaskTemplate { Description = "Neu", CreatedAt = new DateTime(2026, 11, 1) };
+        var favorite = new TaskTemplate { Description = "Fav", IsFavorite = true, CreatedAt = new DateTime(2025, 1, 1) };
+        var pending = new TaskTemplate { Description = "Pendent", IsPending = true, CreatedAt = new DateTime(2026, 12, 1) };
+
+        var sorted = TaskTemplateStorage.SortTemplates(new[] { older, pending, newer, favorite });
+        Assert.Equal(new[] { "Fav", "Neu", "Alt", "Pendent" }, sorted.Select(t => t.Description).ToArray());
+    }
+}

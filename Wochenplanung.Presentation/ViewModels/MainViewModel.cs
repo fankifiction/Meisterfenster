@@ -149,6 +149,10 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _showRestoreButton = true;
     [ObservableProperty] private bool _showWeekend;
     [ObservableProperty] private bool _showInactiveEmployees;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TxtTemplateHint))]
+    [NotifyPropertyChangedFor(nameof(TxtTemplateAdd))]
+    private bool _showPendingTemplates;
     [ObservableProperty] private bool _isPlanShareRunning;
     [ObservableProperty] private string _planShareUrl = string.Empty;
 
@@ -279,11 +283,22 @@ public partial class MainViewModel : ObservableObject
     }
     public string TxtImport => Tr("CSV/Excel Import", "CSV/Excel Import", "Import CSV/Excel", "Importa CSV/Excel");
     public string TxtStandardTasks => Tr("Standard-Aufgaben", "Default tasks", "Tâches standard", "Attività standard");
-    public string TxtTemplateHint => Tr(
-        "★ Favoriten oben. Ziehen auf einen Tag, oder Doppelklick für das Aufgabenfenster. Mehrere mit Shift/Ctrl wählen.",
-        "★ Favorites on top. Drag to a day, or double-click to open the task window. Select multiple with Shift/Ctrl.",
-        "★ Favoris en haut. Glisser sur un jour, ou double-clic pour la fenêtre de tâche. Sélection multiple avec Maj/Ctrl.",
-        "★ Preferiti in alto. Trascina su un giorno, o doppio clic per la finestra attività. Seleziona più voci con Maiusc/Ctrl.");
+    public string TxtPendingTasks => Tr("Pendente Aufgaben", "Pending tasks", "Tâches en attente", "Attività pendenti");
+    public string TxtTemplateHint => ShowPendingTemplates
+        ? Tr(
+            "Pendente Aufträge, neueste oben. Ziehen auf einen Tag. Nach der Planung hier löschen oder nach Standard verschieben.",
+            "Pending jobs, newest on top. Drag onto a day. After planning, delete or move to default tasks.",
+            "Tâches en attente, les plus récentes en haut. Glisser sur un jour.",
+            "Attività pendenti, le più nuove in alto. Trascina su un giorno.")
+        : Tr(
+            "★ Favoriten oben, sonst neueste oben. Ziehen auf einen Tag, oder Doppelklick für das Aufgabenfenster. Mehrere mit Shift/Ctrl wählen.",
+            "★ Favorites on top, otherwise newest first. Drag to a day, or double-click to open the task window. Select multiple with Shift/Ctrl.",
+            "★ Favoris en haut, sinon les plus récentes. Glisser sur un jour, ou double-clic pour la fenêtre de tâche.",
+            "★ Preferiti in alto, altrimenti le più nuove. Trascina su un giorno, o doppio clic per la finestra attività.");
+    public string TxtMoveToPending => Tr("Zu Pendenten verschieben", "Move to pending", "Déplacer vers en attente", "Sposta tra i pendenti");
+    public string TxtMoveToStandard => Tr("Zu Standard verschieben", "Move to default tasks", "Déplacer vers les tâches standard", "Sposta tra le attività standard");
+    public string TxtContextAddPending => Tr("Zu Pendenten hinzufügen", "Add to pending", "Ajouter aux tâches en attente", "Aggiungi ai pendenti");
+    public string TxtContextAlreadyPending => Tr("Bereits bei den Pendenten", "Already in pending", "Déjà dans les tâches en attente", "Già tra i pendenti");
     public string TxtMoveTaskTooltip => Tr(
         "Ziehen zum Verschieben auf anderen Tag",
         "Drag to move to another day",
@@ -294,7 +309,9 @@ public partial class MainViewModel : ObservableObject
         "Drag to change the default-task panel width. The width is kept after closing the app.",
         "Glisser pour modifier la largeur des tâches standard. La largeur est conservée après la fermeture.",
         "Trascina per cambiare la larghezza delle attività standard. La larghezza resta dopo la chiusura.");
-    public string TxtTemplateAdd => Tr("+ Vorlage", "+ Template", "+ Modèle", "+ Modello");
+    public string TxtTemplateAdd => ShowPendingTemplates
+        ? Tr("+ Pendent", "+ Pending", "+ En attente", "+ Pendente")
+        : Tr("+ Vorlage", "+ Template", "+ Modèle", "+ Modello");
     public string TxtTemplateEdit => Tr("Bearbeiten", "Edit", "Modifier", "Modifica");
     public string TxtTemplateDelete => Tr("Löschen", "Delete", "Supprimer", "Elimina");
     public string TxtOptionsButtonsSection => Tr("Button-Sichtbarkeit", "Button visibility", "Visibilité des boutons", "Visibilità pulsanti");
@@ -2050,8 +2067,9 @@ public partial class MainViewModel : ObservableObject
         var dialog = new TaskTemplateDialog();
         dialog.SetViewModel(new TaskTemplateDialogViewModel(null));
         dialog.Owner = System.Windows.Application.Current.MainWindow;
-        if (dialog.ShowDialog() == true && dialog.ViewModel.GetTemplate() is { } template)
+        if (dialog.ShowDialog() == true && dialog.ViewModel.GetTemplate(isPending: ShowPendingTemplates) is { } template)
         {
+            template.CreatedAt = DateTime.UtcNow;
             DefaultTasks.Add(template);
             ReorderDefaultTasks();
             await SaveTemplatesToFileAsync();
@@ -2065,7 +2083,7 @@ public partial class MainViewModel : ObservableObject
         var dialog = new TaskTemplateDialog();
         dialog.SetViewModel(new TaskTemplateDialogViewModel(SelectedTaskTemplate));
         dialog.Owner = System.Windows.Application.Current.MainWindow;
-        if (dialog.ShowDialog() == true && dialog.ViewModel.GetTemplate(SelectedTaskTemplate.IsFavorite) is { } template)
+        if (dialog.ShowDialog() == true && dialog.ViewModel.GetTemplate(SelectedTaskTemplate.IsFavorite, SelectedTaskTemplate.IsPending, SelectedTaskTemplate.CreatedAt) is { } template)
         {
             var idx = DefaultTasks.IndexOf(SelectedTaskTemplate);
             if (idx >= 0)
@@ -2119,6 +2137,35 @@ public partial class MainViewModel : ObservableObject
             return;
 
         template.IsFavorite = !template.IsFavorite;
+        if (template.IsFavorite)
+            template.IsPending = false;
+        ReorderDefaultTasks();
+        await SaveTemplatesToFileAsync();
+    }
+
+    [RelayCommand]
+    private void ShowStandardTemplateList() => ShowPendingTemplates = false;
+
+    [RelayCommand]
+    private void ShowPendingTemplateList() => ShowPendingTemplates = true;
+
+    [RelayCommand]
+    private async Task MoveTemplateToPendingAsync(TaskTemplate? template)
+    {
+        if (template == null || template.IsPending)
+            return;
+        template.IsPending = true;
+        template.IsFavorite = false;
+        ReorderDefaultTasks();
+        await SaveTemplatesToFileAsync();
+    }
+
+    [RelayCommand]
+    private async Task MoveTemplateToStandardAsync(TaskTemplate? template)
+    {
+        if (template == null || !template.IsPending)
+            return;
+        template.IsPending = false;
         ReorderDefaultTasks();
         await SaveTemplatesToFileAsync();
     }
@@ -2134,6 +2181,7 @@ public partial class MainViewModel : ObservableObject
             if (existing.IsFavorite)
                 return;
             existing.IsFavorite = true;
+            existing.IsPending = false;
         }
         else
         {
@@ -2142,7 +2190,8 @@ public partial class MainViewModel : ObservableObject
                 Description = task.Description.Trim(),
                 Type = task.Type,
                 Color = task.Color,
-                IsFavorite = true
+                IsFavorite = true,
+                CreatedAt = DateTime.UtcNow
             });
         }
 
@@ -2151,9 +2200,43 @@ public partial class MainViewModel : ObservableObject
     }
 
     public bool IsTaskAlreadyFavorite(WorkTask? task) =>
-        FindMatchingTemplate(task)?.IsFavorite == true;
+        FindMatchingTemplate(task, pending: false)?.IsFavorite == true;
 
-    private TaskTemplate? FindMatchingTemplate(WorkTask? task)
+    public bool IsTaskAlreadyPending(WorkTask? task) =>
+        FindMatchingTemplate(task, pending: true)?.IsPending == true;
+
+    public async Task AddTaskAsPendingAsync(WorkTask? task)
+    {
+        if (task == null || string.IsNullOrWhiteSpace(task.Description))
+            return;
+
+        var existingPending = FindMatchingTemplate(task, pending: true);
+        if (existingPending != null)
+            return;
+
+        var existingStandard = FindMatchingTemplate(task, pending: false);
+        if (existingStandard != null)
+        {
+            existingStandard.IsPending = true;
+            existingStandard.IsFavorite = false;
+        }
+        else
+        {
+            DefaultTasks.Add(new TaskTemplate
+            {
+                Description = task.Description.Trim(),
+                Type = task.Type,
+                Color = task.Color,
+                IsPending = true,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        ReorderDefaultTasks();
+        await SaveTemplatesToFileAsync();
+    }
+
+    private TaskTemplate? FindMatchingTemplate(WorkTask? task, bool? pending = null)
     {
         if (task == null)
             return null;
@@ -2161,7 +2244,8 @@ public partial class MainViewModel : ObservableObject
         return DefaultTasks.FirstOrDefault(t =>
             string.Equals(t.Description.Trim(), description, StringComparison.OrdinalIgnoreCase)
             && t.Type == task.Type
-            && t.Color == task.Color);
+            && t.Color == task.Color
+            && (pending == null || t.IsPending == pending));
     }
 
     private void ReorderDefaultTasks()
@@ -2179,14 +2263,14 @@ public partial class MainViewModel : ObservableObject
             return;
 
         var selectedKeys = SelectedTaskTemplates
-            .Select(t => (t.Description, t.Type, t.Color, t.IsFavorite))
+            .Select(t => (t.Description, t.Type, t.Color, t.IsFavorite, t.IsPending))
             .ToHashSet();
         DefaultTasks.Clear();
         foreach (var template in loaded)
             DefaultTasks.Add(template);
 
         var restored = DefaultTasks
-            .Where(t => selectedKeys.Contains((t.Description, t.Type, t.Color, t.IsFavorite)))
+            .Where(t => selectedKeys.Contains((t.Description, t.Type, t.Color, t.IsFavorite, t.IsPending)))
             .ToList();
         SyncSelectedTaskTemplates(restored);
     }
@@ -2201,7 +2285,7 @@ public partial class MainViewModel : ObservableObject
         {
             var a = current[i];
             var b = loaded[i];
-            if (a.Description != b.Description || a.Type != b.Type || a.Color != b.Color || a.IsFavorite != b.IsFavorite)
+            if (a.Description != b.Description || a.Type != b.Type || a.Color != b.Color || a.IsFavorite != b.IsFavorite || a.IsPending != b.IsPending)
                 return false;
         }
         return true;
@@ -2495,6 +2579,11 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TxtSeedDemoTooltip));
         OnPropertyChanged(nameof(TxtImport));
         OnPropertyChanged(nameof(TxtStandardTasks));
+        OnPropertyChanged(nameof(TxtPendingTasks));
+        OnPropertyChanged(nameof(TxtMoveToPending));
+        OnPropertyChanged(nameof(TxtMoveToStandard));
+        OnPropertyChanged(nameof(TxtContextAddPending));
+        OnPropertyChanged(nameof(TxtContextAlreadyPending));
         OnPropertyChanged(nameof(TxtTemplateHint));
         OnPropertyChanged(nameof(TxtTemplatePanelResizeTooltip));
         OnPropertyChanged(nameof(TxtMoveTaskTooltip));
@@ -2522,6 +2611,8 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TxtContextDelete));
         OnPropertyChanged(nameof(TxtContextCopy));
         OnPropertyChanged(nameof(TxtContextAddFavorite));
+        OnPropertyChanged(nameof(TxtContextAddPending));
+        OnPropertyChanged(nameof(TxtContextAlreadyPending));
         OnPropertyChanged(nameof(TxtContextAlreadyFavorite));
         OnPropertyChanged(nameof(TxtTooltipLocation));
         OnPropertyChanged(nameof(TxtTooltipProject));
@@ -2630,6 +2721,7 @@ public partial class MainViewModel : ObservableObject
             ShowRestoreButton = s.ShowRestoreButton ?? true;
             ShowWeekend = s.ShowWeekend ?? false;
             ShowInactiveEmployees = s.ShowInactiveEmployees ?? false;
+            ShowPendingTemplates = s.ShowPendingTemplates ?? false;
         }
         finally
         {
@@ -2677,6 +2769,7 @@ public partial class MainViewModel : ObservableObject
         state.ShowRestoreButton = ShowRestoreButton;
         state.ShowWeekend = ShowWeekend;
         state.ShowInactiveEmployees = ShowInactiveEmployees;
+        state.ShowPendingTemplates = ShowPendingTemplates;
         UiLayoutSettings.Save(state);
     }
 

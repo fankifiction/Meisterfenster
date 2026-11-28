@@ -18,4 +18,10 @@ public partial class TaskTemplate : ObservableObject
     /// <summary>Favoriten erscheinen oben in der Vorlagen-Liste.</summary>
     [ObservableProperty]
     private bool _isFavorite;
+
+    /// <summary>Pendente Aufträge, getrennt von den Standard-Vorlagen.</summary>
+    [ObservableProperty]
+    private bool _isPending;
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

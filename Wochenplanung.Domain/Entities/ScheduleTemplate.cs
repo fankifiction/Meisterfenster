@@ -7,5 +7,7 @@ public class ScheduleTemplate
     public TaskType Type { get; set; } = TaskType.Work;
     public TaskColor Color { get; set; } = TaskColor.Orange;
     public bool IsFavorite { get; set; }
+    public bool IsPending { get; set; }
+    public DateTime CreatedAt { get; set; }
     public int DisplayOrder { get; set; }
 }

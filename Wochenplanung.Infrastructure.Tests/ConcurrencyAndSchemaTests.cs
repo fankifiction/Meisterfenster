@@ -109,6 +109,41 @@ public sealed class SchemaPatcherTests
     }
 
     [Fact]
+    public async Task ApplyAsync_AddsPendingColumnsToLegacyTemplatesTable()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using (var cmd = connection.CreateCommand())
+        {
+            cmd.CommandText = """
+                CREATE TABLE ScheduleTemplates (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Description TEXT NOT NULL,
+                    Type INTEGER NOT NULL,
+                    Color INTEGER NOT NULL,
+                    IsFavorite INTEGER NOT NULL,
+                    DisplayOrder INTEGER NOT NULL DEFAULT 0
+                );
+                """;
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        var options = new DbContextOptionsBuilder<ScheduleDbContext>().UseSqlite(connection).Options;
+        await using var context = new ScheduleDbContext(options);
+        await SchemaPatcher.ApplyAsync(context, NullLogger.Instance);
+
+        await using var check = connection.CreateCommand();
+        check.CommandText = "PRAGMA table_info(ScheduleTemplates);";
+        var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await using var reader = await check.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+            columns.Add(reader["name"]?.ToString() ?? "");
+
+        Assert.Contains("IsPending", columns);
+        Assert.Contains("CreatedAt", columns);
+    }
+
+    [Fact]
     public async Task InitializeAsync_MigratesEmptySqlite()
     {
         var path = Path.Combine(Path.GetTempPath(), "wp-init-" + Guid.NewGuid().ToString("N") + ".db");
