@@ -194,5 +194,14 @@ public sealed class ScheduleServiceTests
             Tasks.RemoveAll(t => ids.Contains(t.Id));
             return Task.CompletedTask;
         }
+
+        public Task<(string? Actor, DateTime? At)> GetLatestChangeAsync()
+        {
+            var latest = Tasks
+                .Where(t => t.LastModifiedAt != null)
+                .OrderByDescending(t => t.LastModifiedAt)
+                .FirstOrDefault();
+            return Task.FromResult((latest?.LastModifiedBy, latest?.LastModifiedAt));
+        }
     }
 }

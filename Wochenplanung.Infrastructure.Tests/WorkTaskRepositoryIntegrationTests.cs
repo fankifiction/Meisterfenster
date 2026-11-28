@@ -37,4 +37,37 @@ public sealed class WorkTaskRepositoryIntegrationTests
         Assert.Single(inRange);
         Assert.Equal("Integration", inRange[0].Description);
     }
+
+    [Fact]
+    public async Task GetLatestChangeAsync_ReturnsNewestStamp()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<ScheduleDbContext>().UseSqlite(connection).Options;
+        await using var context = new ScheduleDbContext(options);
+        await context.Database.EnsureCreatedAsync();
+        context.Employees.Add(new Employee { FirstName = "Max", LastName = "Muster" });
+        await context.SaveChangesAsync();
+
+        var employee = await context.Employees.FirstAsync();
+        var repo = new WorkTaskRepository(context);
+        var older = await repo.AddAsync(new WorkTask
+        {
+            EmployeeId = employee.Id,
+            Description = "Alt",
+            StartDate = DateTime.Today
+        });
+        await Task.Delay(20);
+        var newer = await repo.AddAsync(new WorkTask
+        {
+            EmployeeId = employee.Id,
+            Description = "Neu",
+            StartDate = DateTime.Today
+        });
+
+        var latest = await repo.GetLatestChangeAsync();
+        Assert.NotNull(latest.At);
+        Assert.True(latest.At >= older.LastModifiedAt);
+        Assert.Equal(newer.LastModifiedBy, latest.Actor);
+    }
 }

@@ -34,14 +34,16 @@ public partial class TaskTemplateDialogViewModel : ObservableObject
 
     private bool CanSave() => !string.IsNullOrWhiteSpace(Description);
 
-    public TaskTemplate GetTemplate(bool isFavorite = false)
+    public TaskTemplate GetTemplate(bool isFavorite = false, bool isPending = false, DateTime? createdAt = null)
     {
         return new TaskTemplate
         {
             Description = Description.Trim(),
             Type = TaskType,
             Color = TaskColor,
-            IsFavorite = isFavorite
+            IsFavorite = isFavorite && !isPending,
+            IsPending = isPending,
+            CreatedAt = createdAt ?? DateTime.UtcNow
         };
     }
 }

@@ -44,6 +44,7 @@ public sealed class UiLayoutState
     public bool? ShowRestoreButton { get; set; }
     public bool? ShowWeekend { get; set; }
     public bool? ShowInactiveEmployees { get; set; }
+    public bool? ShowPendingTemplates { get; set; }
 }
 
 public static class UiLayoutSettings

@@ -30,6 +30,23 @@ public static class SchedulePrintHelper
         return PrintBitmap(bitmap, jobName, preview.SelectedQueue, preview.SelectedTicket);
     }
 
+    /// <summary>Prints the current view to the default printer without the preview window.</summary>
+    public static bool TryPrintDirect(FrameworkElement header, FrameworkElement body, string jobName)
+    {
+        var bitmap = RenderStacked(header, body) ?? Render(body);
+        if (bitmap == null)
+            return false;
+
+        var dialog = new PrintDialog();
+        if (dialog.PrintQueue == null)
+            return TryPrint(header, body, jobName);
+
+        if (dialog.PrintTicket != null)
+            dialog.PrintTicket.PageOrientation = PageOrientation.Landscape;
+
+        return PrintBitmap(bitmap, jobName, dialog.PrintQueue, dialog.PrintTicket);
+    }
+
     private static RenderTargetBitmap? RenderStacked(FrameworkElement header, FrameworkElement body)
     {
         if (header == null || body == null)

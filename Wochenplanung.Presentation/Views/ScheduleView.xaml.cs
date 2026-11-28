@@ -76,6 +76,7 @@ public partial class ScheduleView : UserControl
         {
             _subscribedViewModel.EmployeeScheduleChanged -= ViewModel_EmployeeScheduleChanged;
             _subscribedViewModel.TryPrintSchedule = null;
+            _subscribedViewModel.TryPrintScheduleDirect = null;
         }
         if (_subscribedViewModel is INotifyPropertyChanged oldVm)
             oldVm.PropertyChanged -= ViewModel_PropertyChanged;
@@ -88,6 +89,8 @@ public partial class ScheduleView : UserControl
             var printVm = _subscribedViewModel;
             printVm.TryPrintSchedule = () =>
                 SchedulePrintHelper.TryPrint(HeaderGrid, ScheduleGrid, printVm.WeekHeaderText, Window.GetWindow(this));
+            printVm.TryPrintScheduleDirect = () =>
+                SchedulePrintHelper.TryPrintDirect(HeaderGrid, ScheduleGrid, printVm.WeekHeaderText);
         }
         ApplyTemplateGrouping();
         if (_subscribedViewModel != null && IsLoaded)
@@ -131,10 +134,18 @@ public partial class ScheduleView : UserControl
             return;
         }
 
+        if (e.PropertyName == nameof(MainViewModel.ShowPendingTemplates)
+            || e.PropertyName == nameof(MainViewModel.DefaultTasks))
+        {
+            ApplyTemplateGrouping();
+            return;
+        }
+
         if (e.PropertyName is not (nameof(MainViewModel.CurrentViewMode)
                 or nameof(MainViewModel.CurrentMonthStart) or nameof(MainViewModel.Employees)
                 or nameof(MainViewModel.FilterText) or nameof(MainViewModel.FilterEmployee) or nameof(MainViewModel.FilterTaskType)
-                or nameof(MainViewModel.IsDarkModeEnabled) or nameof(MainViewModel.ShowWeekend)))
+                or nameof(MainViewModel.IsDarkModeEnabled) or nameof(MainViewModel.ShowWeekend)
+                or nameof(MainViewModel.SelectedLanguageCode)))
             return;
         ScheduleRebuild();
     }
@@ -214,7 +225,10 @@ public partial class ScheduleView : UserControl
         using (view.DeferRefresh())
         {
             view.GroupDescriptions.Clear();
-            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TaskTemplate.IsFavorite)));
+            var showPending = (DataContext as MainViewModel)?.ShowPendingTemplates == true;
+            view.Filter = o => o is TaskTemplate template && template.IsPending == showPending;
+            if (!showPending)
+                view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TaskTemplate.IsFavorite)));
         }
     }
 
@@ -467,6 +481,27 @@ public partial class ScheduleView : UserControl
     private void FavoriteToggleButton_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
+    }
+
+    private void TemplateChip_ContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.DataContext is not TaskTemplate template || _subscribedViewModel == null)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        var viewModel = _subscribedViewModel;
+        var menu = CreateThemeContextMenu();
+        var toPending = CreateThemeMenuItem(viewModel.TxtMoveToPending, ContextMenuIcon.Copy);
+        toPending.IsEnabled = !template.IsPending;
+        toPending.Click += async (_, _) => await viewModel.MoveTemplateToPendingCommand.ExecuteAsync(template);
+        var toStandard = CreateThemeMenuItem(viewModel.TxtMoveToStandard, ContextMenuIcon.Paste);
+        toStandard.IsEnabled = template.IsPending;
+        toStandard.Click += async (_, _) => await viewModel.MoveTemplateToStandardCommand.ExecuteAsync(template);
+        menu.Items.Add(toPending);
+        menu.Items.Add(toStandard);
+        fe.ContextMenu = menu;
     }
 
     private static bool IsUnderFavoriteToggle(DependencyObject? source)
@@ -1319,10 +1354,21 @@ public partial class ScheduleView : UserControl
                 viewModel.SelectedTask = menuTask;
                 await viewModel.AddTaskAsFavoriteAsync(menuTask);
             };
+            var alreadyPending = viewModel.IsTaskAlreadyPending(menuTask);
+            var pendingItem = CreateThemeMenuItem(
+                alreadyPending ? viewModel.TxtContextAlreadyPending : viewModel.TxtContextAddPending,
+                ContextMenuIcon.Favorite);
+            pendingItem.IsEnabled = !alreadyPending;
+            pendingItem.Click += async (_, _) =>
+            {
+                viewModel.SelectedTask = menuTask;
+                await viewModel.AddTaskAsPendingAsync(menuTask);
+            };
             ctxMenu.Items.Add(editItem);
             ctxMenu.Items.Add(deleteItem);
             ctxMenu.Items.Add(copyItem);
             ctxMenu.Items.Add(favoriteItem);
+            ctxMenu.Items.Add(pendingItem);
         };
         taskBorder.ContextMenu = ctxMenu;
         return taskBorder;

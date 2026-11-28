@@ -1,6 +1,6 @@
 #define MyAppName "Meisterfenster 2"
 #ifndef MyAppVersion
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.1.0"
 #endif
 #define MyAppPublisher "Turnverein"
 #define MyAppExeName "Wochenplanung.Presentation.exe"

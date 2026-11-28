@@ -4,6 +4,14 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.1.0
+
+- Sprache umschalten gilt sofort, ohne Neustart
+- Woche kopieren: Undo / Strg+Z, Hinweisleiste
+- Druck in der Wochenansicht direkt an den Standarddrucker (aktuelle KW, ohne Vorschau)
+- Auto-Reload nur bei echter Änderung; Leiste «X hat gerade gespeichert»
+- WLAN-Plan: QR-Code und Aktualisierung alle 15 Sekunden
+
 ## Neu in 2.0.0
 
 - Tabellen immer in `dbo`; Windows-Benutzer bekommt `DEFAULT_SCHEMA = dbo`

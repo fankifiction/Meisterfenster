@@ -18,9 +18,11 @@ public class ScheduleTemplateRepository : IScheduleTemplateRepository
     {
         return await _context.ScheduleTemplates
             .AsNoTracking()
-            .OrderByDescending(t => t.IsFavorite)
-            .ThenBy(t => t.DisplayOrder)
-            .ThenBy(t => t.Id)
+            .OrderBy(t => t.IsPending)
+            .ThenByDescending(t => t.IsFavorite)
+            .ThenByDescending(t => t.CreatedAt)
+            .ThenByDescending(t => t.DisplayOrder)
+            .ThenByDescending(t => t.Id)
             .ToListAsync();
     }
 
@@ -48,6 +50,8 @@ public class ScheduleTemplateRepository : IScheduleTemplateRepository
                     Type = incoming.Type,
                     Color = incoming.Color,
                     IsFavorite = incoming.IsFavorite,
+                    IsPending = incoming.IsPending,
+                    CreatedAt = incoming.CreatedAt == default ? DateTime.UtcNow : incoming.CreatedAt,
                     DisplayOrder = i
                 });
             }
@@ -57,6 +61,9 @@ public class ScheduleTemplateRepository : IScheduleTemplateRepository
                 match.Type = incoming.Type;
                 match.Color = incoming.Color;
                 match.IsFavorite = incoming.IsFavorite;
+                match.IsPending = incoming.IsPending;
+                if (incoming.CreatedAt != default)
+                    match.CreatedAt = incoming.CreatedAt;
                 match.DisplayOrder = i;
             }
         }
@@ -65,5 +72,5 @@ public class ScheduleTemplateRepository : IScheduleTemplateRepository
     }
 
     private static string TemplateKey(ScheduleTemplate template) =>
-        (template.Description ?? string.Empty).Trim();
+        $"{(template.Description ?? string.Empty).Trim()}\n{(template.IsPending ? "P" : "S")}";
 }

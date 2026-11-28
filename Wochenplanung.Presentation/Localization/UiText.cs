@@ -275,4 +275,28 @@ public static class UiText
         "Cerca in tutte le settimane. Doppio clic per aprire la settimana.");
     public static string SearchButton => Tr("Suchen", "Search", "Rechercher", "Cerca");
     public static string SearchJump => Tr("Zur Woche", "Go to week", "Aller à la semaine", "Vai alla settimana");
+    public static string PlanShareTitle => Tr("Plan im WLAN", "Plan on WLAN", "Plan sur le Wi-Fi", "Piano in Wi-Fi");
+    public static string PlanShareHint => Tr(
+        "Ethernet am PC ist in Ordnung. Das Handy muss im gleichen Büronetz sein (Büro-WLAN zum gleichen Router). Adresse öffnen oder QR scannen — nicht 127.0.0.1 auf dem Handy. Auf dem Handy: Ansicht Tag/Woche/Monat, Datum von/bis, Personen filtern. Die Seite aktualisiert sich alle 15 Sekunden. Windows-Firewall: Port 5088 TCP eingehend zulassen.",
+        "Ethernet on the PC is fine. The phone must be on the same office network. Open the address or scan the QR — not 127.0.0.1 on the phone. On the phone: change weeks, show 1/2/4 weeks, filter people. The page refreshes every 15 seconds. Windows Firewall: allow inbound TCP 5088.",
+        "L'Ethernet sur le PC convient. Le téléphone doit être sur le même réseau. Ouvrez l'adresse ou scannez le QR — pas 127.0.0.1. Sur le téléphone : changer de semaine, afficher 1/2/4 semaines, filtrer les personnes. Pare-feu : port 5088 TCP.",
+        "Ethernet sul PC va bene. Il telefono deve essere nella stessa rete. Apri l'indirizzo o scansiona il QR — non 127.0.0.1. Sul telefono: cambia settimana, mostra 1/2/4 settimane, filtra le persone. Firewall: porta 5088 TCP.");
+    public static string PlanShareExtraUrls => Tr(
+        "Weitere Adressen dieses PCs (falls die erste nicht geht):",
+        "Other addresses of this PC (if the first one fails):",
+        "Autres adresses de ce PC :",
+        "Altri indirizzi di questo PC:");
+    public static string HiddenEmployeesTitle => Tr("Ausgeblendete Mitarbeiter", "Hidden employees", "Employés masqués", "Dipendenti nascosti");
+    public static string HiddenEmployeesHint => Tr(
+        "Diese Personen sind im Plan unsichtbar. Aufgaben bleiben gespeichert. Einzeln oder alle wieder einblenden.",
+        "These people are hidden from the plan. Tasks stay saved. Unhide one or all.",
+        "Ces personnes sont masquées. Les tâches restent enregistrées.",
+        "Queste persone sono nascoste. Le attività restano salvate.");
+    public static string HiddenEmployeesEmpty => Tr(
+        "Niemand ist ausgeblendet.",
+        "Nobody is hidden.",
+        "Personne n'est masqué.",
+        "Nessuno è nascosto.");
+    public static string HiddenEmployeesRestoreOne => Tr("Einblenden", "Unhide", "Réafficher", "Mostra");
+    public static string HiddenEmployeesRestoreAll => Tr("Alle einblenden", "Unhide all", "Réafficher tous", "Mostra tutti");
 }

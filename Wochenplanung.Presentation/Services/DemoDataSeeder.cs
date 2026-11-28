@@ -41,6 +41,9 @@ public static class DemoDataSeeder
             T("Ferien", TaskType.Vacation, TaskColor.Beige),
             T("Krank", TaskType.Absence, TaskColor.Red),
             T("Sonstiges", TaskType.Other, TaskColor.Yellow),
+            T("Massaufnahme Frau Wyss Fenstersimse", TaskType.Work, TaskColor.Green, pending: true, createdAt: DateTime.UtcNow),
+            T("Unwetterschäden Nachkontrolle", TaskType.Work, TaskColor.Red, pending: true, createdAt: DateTime.UtcNow.AddHours(-3)),
+            T("Offerte Glasbruch Heiniger", TaskType.Other, TaskColor.Yellow, pending: true, createdAt: DateTime.UtcNow.AddDays(-1)),
         };
 
         await templateStorage.SaveAsync(TaskTemplateStorage.SortFavoritesFirst(templates));
@@ -142,8 +145,22 @@ public static class DemoDataSeeder
         await db.SaveChangesAsync();
     }
 
-    private static TaskTemplate T(string description, TaskType type, TaskColor color, bool favorite = false) =>
-        new() { Description = description, Type = type, Color = color, IsFavorite = favorite };
+    private static TaskTemplate T(
+        string description,
+        TaskType type,
+        TaskColor color,
+        bool favorite = false,
+        bool pending = false,
+        DateTime? createdAt = null) =>
+        new()
+        {
+            Description = description,
+            Type = type,
+            Color = color,
+            IsFavorite = favorite && !pending,
+            IsPending = pending,
+            CreatedAt = createdAt ?? DateTime.UtcNow
+        };
 
     private static WorkTask MakeTask(
         int employeeId,

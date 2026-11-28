@@ -16,4 +16,5 @@ public interface IWorkTaskRepository
     Task UpdateAsync(WorkTask task);
     Task DeleteAsync(int id);
     Task DeleteByIdsAsync(IReadOnlyList<int> ids);
+    Task<(string? Actor, DateTime? At)> GetLatestChangeAsync();
 }

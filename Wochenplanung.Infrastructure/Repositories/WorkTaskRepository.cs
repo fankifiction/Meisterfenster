@@ -158,6 +158,30 @@ public class WorkTaskRepository : IWorkTaskRepository
             .ToListAsync();
     }
 
+    public async Task<(string? Actor, DateTime? At)> GetLatestChangeAsync()
+    {
+        var task = await _context.Tasks.AsNoTracking()
+            .Where(t => t.LastModifiedAt != null)
+            .OrderByDescending(t => t.LastModifiedAt)
+            .Select(t => new { t.LastModifiedBy, t.LastModifiedAt })
+            .FirstOrDefaultAsync();
+        var employee = await _context.Employees.AsNoTracking()
+            .Where(e => e.LastModifiedAt != null)
+            .OrderByDescending(e => e.LastModifiedAt)
+            .Select(e => new { e.LastModifiedBy, e.LastModifiedAt })
+            .FirstOrDefaultAsync();
+
+        if (task?.LastModifiedAt == null && employee?.LastModifiedAt == null)
+            return (null, null);
+        if (task?.LastModifiedAt == null)
+            return (employee!.LastModifiedBy, employee.LastModifiedAt);
+        if (employee?.LastModifiedAt == null)
+            return (task.LastModifiedBy, task.LastModifiedAt);
+        return task.LastModifiedAt >= employee.LastModifiedAt
+            ? (task.LastModifiedBy, task.LastModifiedAt)
+            : (employee.LastModifiedBy, employee.LastModifiedAt);
+    }
+
     private IQueryable<WorkTask> QueryOverlapping(DateTime start, DateTime end) =>
         _context.Tasks.Where(t =>
             t.StartDate <= end &&

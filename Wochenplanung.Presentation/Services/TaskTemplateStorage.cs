@@ -87,6 +87,8 @@ public class TaskTemplateStorage
                 Type = t.Type,
                 Color = t.Color,
                 IsFavorite = t.IsFavorite,
+                IsPending = t.IsPending,
+                CreatedAt = t.CreatedAt == default ? DateTime.UtcNow : t.CreatedAt,
                 DisplayOrder = i
             }).ToList();
             await _repository.MergeAllAsync(entities).ConfigureAwait(false);
@@ -111,14 +113,18 @@ public class TaskTemplateStorage
             var list = JsonSerializer.Deserialize<List<TaskTemplateDto>>(json, Options);
             if (list == null || list.Count == 0)
                 return SortFavoritesFirst(GetDefaultTemplates());
-            var templates = list.Select(d => new TaskTemplate
+            var templates = list.Select((d, i) => new TaskTemplate
             {
                 Description = d.Description ?? "",
                 Type = d.Type,
                 Color = d.Color,
-                IsFavorite = d.IsFavorite
+                IsFavorite = d.IsFavorite,
+                IsPending = d.IsPending,
+                CreatedAt = d.CreatedAt == default
+                    ? new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(i)
+                    : d.CreatedAt
             }).ToList();
-            return SortFavoritesFirst(templates);
+            return SortTemplates(templates);
         }
         catch (Exception ex)
         {
@@ -141,7 +147,9 @@ public class TaskTemplateStorage
                 Description = t.Description,
                 Type = t.Type,
                 Color = t.Color,
-                IsFavorite = t.IsFavorite
+                IsFavorite = t.IsFavorite,
+                IsPending = t.IsPending,
+                CreatedAt = t.CreatedAt
             }).ToList();
             File.WriteAllText(_filePath, JsonSerializer.Serialize(list, Options));
         }
@@ -155,12 +163,16 @@ public class TaskTemplateStorage
         }
     }
 
-    public static List<TaskTemplate> SortFavoritesFirst(IEnumerable<TaskTemplate> templates)
+    public static List<TaskTemplate> SortFavoritesFirst(IEnumerable<TaskTemplate> templates) =>
+        SortTemplates(templates);
+
+    public static List<TaskTemplate> SortTemplates(IEnumerable<TaskTemplate> templates)
     {
-        var list = templates.ToList();
-        return list
-            .Where(t => t.IsFavorite)
-            .Concat(list.Where(t => !t.IsFavorite))
+        return templates
+            .OrderBy(t => t.IsPending)
+            .ThenByDescending(t => t.IsFavorite)
+            .ThenByDescending(t => t.CreatedAt)
+            .ThenBy(t => t.Description, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
 
@@ -169,7 +181,11 @@ public class TaskTemplateStorage
         Description = t.Description,
         Type = t.Type,
         Color = t.Color,
-        IsFavorite = t.IsFavorite
+        IsFavorite = t.IsFavorite,
+        IsPending = t.IsPending,
+        CreatedAt = t.CreatedAt.Year < 2001
+            ? new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(Math.Max(0, t.DisplayOrder))
+            : t.CreatedAt
     };
 
     public static List<TaskTemplate> GetDefaultTemplates()
@@ -190,5 +206,7 @@ public class TaskTemplateStorage
         public TaskType Type { get; set; }
         public TaskColor Color { get; set; }
         public bool IsFavorite { get; set; }
+        public bool IsPending { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

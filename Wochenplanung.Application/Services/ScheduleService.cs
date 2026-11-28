@@ -69,6 +69,9 @@ public class ScheduleService
         await _workTaskRepository.DeleteAsync(taskId);
     }
 
+    public Task<(string? Actor, DateTime? At)> GetLatestChangeAsync() =>
+        _workTaskRepository.GetLatestChangeAsync();
+
     public Task<List<WorkTask>> SearchTasksAsync(string query, int take = 80) =>
         _workTaskRepository.SearchAsync(query, take);
 

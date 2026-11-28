@@ -38,6 +38,8 @@ public static class SchemaPatcher
         await EnsureSqliteColumnAsync(connection, "Tasks", "LastModifiedAt", "TEXT NULL", logger);
         await EnsureSqliteColumnAsync(connection, "Tasks", "RecurrenceGroupId", "TEXT NULL", logger);
         await EnsureSqliteTemplatesTableAsync(connection, logger);
+        await EnsureSqliteColumnAsync(connection, "ScheduleTemplates", "IsPending", "INTEGER NOT NULL DEFAULT 0", logger);
+        await EnsureSqliteColumnAsync(connection, "ScheduleTemplates", "CreatedAt", "TEXT NOT NULL DEFAULT '2000-01-01'", logger);
     }
 
     private static async Task ApplySqlServerAsync(DbConnection connection, ILogger logger)
@@ -51,6 +53,8 @@ public static class SchemaPatcher
         await EnsureSqlServerColumnAsync(connection, "Tasks", "LastModifiedAt", "DATETIME2 NULL", logger);
         await EnsureSqlServerColumnAsync(connection, "Tasks", "RecurrenceGroupId", "UNIQUEIDENTIFIER NULL", logger);
         await EnsureSqlServerTemplatesTableAsync(connection, logger);
+        await EnsureSqlServerColumnAsync(connection, "ScheduleTemplates", "IsPending", "BIT NOT NULL CONSTRAINT DF_ScheduleTemplates_IsPending DEFAULT 0", logger);
+        await EnsureSqlServerColumnAsync(connection, "ScheduleTemplates", "CreatedAt", "DATETIME2 NOT NULL CONSTRAINT DF_ScheduleTemplates_CreatedAt DEFAULT '20000101'", logger);
     }
 
     private static async Task EnsureSqliteColumnAsync(
@@ -84,6 +88,8 @@ public static class SchemaPatcher
                 "Type" INTEGER NOT NULL,
                 "Color" INTEGER NOT NULL,
                 "IsFavorite" INTEGER NOT NULL,
+                "IsPending" INTEGER NOT NULL DEFAULT 0,
+                "CreatedAt" TEXT NOT NULL DEFAULT '2000-01-01',
                 "DisplayOrder" INTEGER NOT NULL DEFAULT 0
             );
             """;
@@ -135,6 +141,8 @@ public static class SchemaPatcher
                     [Type] INT NOT NULL,
                     [Color] INT NOT NULL,
                     [IsFavorite] BIT NOT NULL,
+                    [IsPending] BIT NOT NULL CONSTRAINT [DF_ScheduleTemplates_IsPending] DEFAULT 0,
+                    [CreatedAt] DATETIME2 NOT NULL CONSTRAINT [DF_ScheduleTemplates_CreatedAt] DEFAULT '20000101',
                     [DisplayOrder] INT NOT NULL CONSTRAINT [DF_ScheduleTemplates_DisplayOrder] DEFAULT 0,
                     CONSTRAINT [PK_ScheduleTemplates] PRIMARY KEY ([Id])
                 );

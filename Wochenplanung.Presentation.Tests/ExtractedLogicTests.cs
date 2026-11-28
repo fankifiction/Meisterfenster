@@ -302,3 +302,203 @@ public sealed class TimeTextTests
         Assert.False(TimeText.TryParse(input, out _));
     }
 }
+
+public sealed class PlanShareAndQrTests
+{
+    [Fact]
+    public void BuildHtml_IncludesAutoRefresh()
+    {
+        var week = new Wochenplanung.Domain.ValueObjects.WeekInfo(new DateTime(2026, 7, 6));
+        var html = PlanShareHost.BuildHtml(week, Array.Empty<Wochenplanung.Domain.Entities.Employee>(), Array.Empty<Wochenplanung.Domain.Entities.WorkTask>());
+        Assert.Contains("15000", html);
+        Assert.Contains("Woche ▶", html);
+        Assert.Contains(">Tag<", html);
+        Assert.Contains(">Woche<", html);
+        Assert.Contains(">Monat<", html);
+        Assert.Contains("v=day", html);
+        Assert.Contains("v=month", html);
+        Assert.Contains("Alle Personen", html);
+        Assert.Contains("2 Wochen", html);
+        Assert.Contains("4 Wochen", html);
+        Assert.Contains("Von", html);
+        Assert.Contains("Bis", html);
+        Assert.Contains("Filtern", html);
+        Assert.Contains("name=\"from\"", html);
+        Assert.Contains("name=\"to\"", html);
+    }
+
+    [Fact]
+    public void BuildHtml_RendersEmployeeFilterAndMultipleWeeks()
+    {
+        var week = new Wochenplanung.Domain.ValueObjects.WeekInfo(new DateTime(2026, 7, 6));
+        var employees = new[]
+        {
+            new Wochenplanung.Domain.Entities.Employee { Id = 3, FirstName = "Anna", LastName = "Meier", IsActive = true },
+            new Wochenplanung.Domain.Entities.Employee { Id = 8, FirstName = "Ben", LastName = "Keller", IsActive = true }
+        };
+        var html = PlanShareHost.BuildHtml(week, 2, employees, Array.Empty<Wochenplanung.Domain.Entities.WorkTask>(), new[] { 3 });
+        Assert.Contains("data-id=\"3\"", html);
+        Assert.Contains("data-emp=\"3\"", html);
+        Assert.Contains("Anna Meier", html);
+        Assert.Contains("KW 28", html);
+        Assert.Contains("KW 29", html);
+        Assert.Contains("n=2", html);
+        Assert.Contains("p=3", html);
+    }
+
+    [Fact]
+    public void PlanShareQuery_ParsesWeekPeopleAndCount()
+    {
+        var query = PlanShareQuery.Parse("GET /?d=2026-07-13&n=4&p=3,8 HTTP/1.1\r\nHost: x\r\n\r\n");
+        Assert.Equal(new DateTime(2026, 7, 13), query.Date);
+        Assert.Equal(4, query.WeekCount);
+        Assert.Equal(PlanShareView.Week, query.View);
+        Assert.Equal(new[] { 3, 8 }, query.PeopleIds);
+    }
+
+    [Fact]
+    public void PlanShareQuery_DefaultsWhenEmpty()
+    {
+        var query = PlanShareQuery.Parse("GET / HTTP/1.1\r\n\r\n");
+        Assert.Null(query.Date);
+        Assert.Null(query.From);
+        Assert.Null(query.To);
+        Assert.Equal(2, query.WeekCount);
+        Assert.Equal(PlanShareView.Week, query.View);
+        Assert.Empty(query.PeopleIds);
+        Assert.False(query.HasDateRange);
+    }
+
+    [Fact]
+    public void PlanShareQuery_ParsesAndNormalizesDateRange()
+    {
+        var query = PlanShareQuery.Parse("GET /?from=2026-07-10&to=2026-07-08 HTTP/1.1\r\n\r\n");
+        Assert.Equal(new DateTime(2026, 7, 8), query.From);
+        Assert.Equal(new DateTime(2026, 7, 10), query.To);
+        var longRange = PlanShareQuery.NormalizeRange(new DateTime(2026, 7, 1), new DateTime(2026, 12, 1));
+        Assert.Equal(new DateTime(2026, 7, 1), longRange.From);
+        Assert.Equal(new DateTime(2026, 7, 1).AddDays(PlanShareQuery.MaxRangeDays), longRange.To);
+    }
+
+    [Fact]
+    public void PlanShareQuery_ParsesViewDayAndMonth()
+    {
+        Assert.Equal(PlanShareView.Day, PlanShareQuery.Parse("GET /?v=tag&d=2026-07-08 HTTP/1.1\r\n\r\n").View);
+        Assert.Equal(PlanShareView.Month, PlanShareQuery.Parse("GET /?v=month HTTP/1.1\r\n\r\n").View);
+    }
+
+    [Fact]
+    public void BuildHtml_DateRangeShowsOnlySelectedDays()
+    {
+        var week = new Wochenplanung.Domain.ValueObjects.WeekInfo(new DateTime(2026, 7, 6));
+        var html = PlanShareHost.BuildHtml(
+            week, 2,
+            Array.Empty<Wochenplanung.Domain.Entities.Employee>(),
+            Array.Empty<Wochenplanung.Domain.Entities.WorkTask>(),
+            Array.Empty<int>(),
+            new DateTime(2026, 7, 8),
+            new DateTime(2026, 7, 10));
+        Assert.Contains("08.07.2026", html);
+        Assert.Contains("10.07.2026", html);
+        Assert.Contains("value=\"2026-07-08\"", html);
+        Assert.Contains("value=\"2026-07-10\"", html);
+        Assert.DoesNotContain(">Mo 06.07.<", html);
+    }
+
+    [Fact]
+    public void BuildHtml_DayViewShowsSingleDay()
+    {
+        var week = new Wochenplanung.Domain.ValueObjects.WeekInfo(new DateTime(2026, 7, 8));
+        var html = PlanShareHost.BuildHtml(
+            week, 1,
+            Array.Empty<Wochenplanung.Domain.Entities.Employee>(),
+            Array.Empty<Wochenplanung.Domain.Entities.WorkTask>(),
+            Array.Empty<int>(),
+            view: PlanShareView.Day,
+            anchorDate: new DateTime(2026, 7, 8));
+        Assert.Contains("Tagesplan", html);
+        Assert.Contains("Tag ▶", html);
+        Assert.DoesNotContain("2 Wochen", html);
+        Assert.DoesNotContain(">Do 09.07.<", html);
+    }
+
+    [Fact]
+    public void BuildHtml_MonthViewShowsMonthNameAndWeeks()
+    {
+        var week = new Wochenplanung.Domain.ValueObjects.WeekInfo(new DateTime(2026, 7, 1));
+        var html = PlanShareHost.BuildHtml(
+            week, 1,
+            Array.Empty<Wochenplanung.Domain.Entities.Employee>(),
+            Array.Empty<Wochenplanung.Domain.Entities.WorkTask>(),
+            Array.Empty<int>(),
+            view: PlanShareView.Month,
+            anchorDate: new DateTime(2026, 7, 1));
+        Assert.Contains("Monatsplan", html);
+        Assert.Contains("Juli 2026", html);
+        Assert.Contains("Monat ▶", html);
+        Assert.Contains("KW 27", html);
+        Assert.Contains("KW 31", html);
+    }
+
+    [Fact]
+    public void QrPng_FromText_ReturnsPngBytes()
+    {
+        var png = QrPng.FromText("http://10.0.0.5:5088/");
+        Assert.True(png.Length > 32);
+        Assert.Equal(0x89, png[0]);
+        Assert.Equal((byte)'P', png[1]);
+        Assert.Equal((byte)'N', png[2]);
+        Assert.Equal((byte)'G', png[3]);
+    }
+}
+
+public sealed class LanIpTests
+{
+    [Theory]
+    [InlineData("192.168.1.20", true)]
+    [InlineData("10.10.0.5", true)]
+    [InlineData("127.0.0.1", false)]
+    [InlineData("169.254.12.4", false)]
+    [InlineData("10.0.2.15", false)]
+    [InlineData("192.168.56.1", false)]
+    public void IsUsableIPv4_FiltersLoopbackApipaAndVirtualBoxNat(string ip, bool expected)
+    {
+        Assert.Equal(expected, LanIp.IsUsableIPv4(ip));
+    }
+
+    [Fact]
+    public void PreferOfficeFirst_PutsDhcpOfficeLanFirst()
+    {
+        var ordered = LanIp.PreferOfficeFirst(new[]
+        {
+            ("192.168.241.13", false),
+            ("192.168.0.11", true),
+            ("10.8.0.2", true)
+        });
+        Assert.Equal("192.168.0.11", ordered[0]);
+    }
+
+    [Fact]
+    public void IsVirtualAdapter_SkipsVirtualBoxAndDocker()
+    {
+        Assert.True(LanIp.IsVirtualAdapter("Ethernet", "VirtualBox Host-Only Ethernet Adapter"));
+        Assert.True(LanIp.IsVirtualAdapter("vEthernet (WSL)", "Hyper-V Virtual Ethernet Adapter"));
+        Assert.False(LanIp.IsVirtualAdapter("Ethernet", "Intel(R) Ethernet Connection"));
+        Assert.False(LanIp.IsVirtualAdapter("Ethernet", "Realtek PCIe GbE Family Controller"));
+    }
+}
+
+public sealed class TaskTemplateSortTests
+{
+    [Fact]
+    public void SortTemplates_PutsNewestNonFavoritesFirstAfterFavorites()
+    {
+        var older = new TaskTemplate { Description = "Alt", CreatedAt = new DateTime(2026, 1, 1) };
+        var newer = new TaskTemplate { Description = "Neu", CreatedAt = new DateTime(2026, 11, 1) };
+        var favorite = new TaskTemplate { Description = "Fav", IsFavorite = true, CreatedAt = new DateTime(2025, 1, 1) };
+        var pending = new TaskTemplate { Description = "Pendent", IsPending = true, CreatedAt = new DateTime(2026, 12, 1) };
+
+        var sorted = TaskTemplateStorage.SortTemplates(new[] { older, pending, newer, favorite });
+        Assert.Equal(new[] { "Fav", "Neu", "Alt", "Pendent" }, sorted.Select(t => t.Description).ToArray());
+    }
+}
