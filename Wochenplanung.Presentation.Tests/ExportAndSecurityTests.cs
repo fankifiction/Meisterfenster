@@ -23,13 +23,104 @@ public sealed class ExportRangeCalculatorTests
 public sealed class ScheduleColumnLayoutTests
 {
     [Fact]
-    public void MonthView_UsesFixedDayWidths()
+    public void MonthView_FitsDaysInViewport()
     {
         Assert.False(ScheduleColumnLayout.UseFixedDayWidths(7));
         Assert.True(ScheduleColumnLayout.UseFixedDayWidths(31));
-        Assert.Equal(ScheduleColumnLayout.MinDayColumnWidth, ScheduleColumnLayout.DayColumnMinWidth(31));
-        Assert.True(ScheduleColumnLayout.DayColumnWidth(150, 31).IsAbsolute);
+        Assert.Equal(ScheduleColumnLayout.MonthDayColumnMinWidth, ScheduleColumnLayout.DayColumnMinWidth(31));
+        Assert.True(ScheduleColumnLayout.DayColumnWidth(40, 31).IsAbsolute);
         Assert.True(ScheduleColumnLayout.DayColumnWidth(150, 7).IsStar);
+    }
+
+    [Fact]
+    public void FormatDayHeader_UsesAbbreviationInMonthView()
+    {
+        var day = new DateTime(2026, 11, 2);
+        var month = ScheduleColumnLayout.FormatDayHeader(day, 30);
+        var week = ScheduleColumnLayout.FormatDayHeader(day, 7);
+        Assert.Contains("02.11", month);
+        Assert.DoesNotContain("2026", month);
+        Assert.Contains("02.11.2026", week);
+        Assert.True(month.Length <= week.Length);
+    }
+}
+
+public sealed class ScheduleDisplayDaysTests
+{
+    [Fact]
+    public void MonthView_IncludesEveryDayIncludingWeekend()
+    {
+        var monthStart = new DateTime(2026, 11, 1);
+        var week = new Domain.ValueObjects.WeekInfo(new DateTime(2026, 11, 23));
+        var days = ScheduleDisplayDays.Get(ScheduleViewMode.Month, new DateTime(2026, 11, 28), monthStart, week, showWeekend: false);
+
+        Assert.Equal(30, days.Count);
+        Assert.Equal(monthStart, days[0]);
+        Assert.Equal(DayOfWeek.Sunday, days[0].DayOfWeek);
+        Assert.Contains(days, d => d.Day == 7 && d.DayOfWeek == DayOfWeek.Saturday);
+        Assert.Equal(new DateTime(2026, 11, 30), days[^1]);
+    }
+
+    [Fact]
+    public void DateInMonth_UsesTodayWhenVisible()
+    {
+        var november = new DateTime(2026, 11, 1);
+        var today = new DateTime(2026, 11, 28);
+        Assert.Equal(today, ScheduleDisplayDays.DateInMonth(new DateTime(2026, 7, 6), november, today));
+    }
+
+    [Fact]
+    public void DateInMonth_KeepsDayNumberOutsideCurrentMonth()
+    {
+        var december = new DateTime(2026, 12, 1);
+        var today = new DateTime(2026, 11, 28);
+        Assert.Equal(new DateTime(2026, 12, 28), ScheduleDisplayDays.DateInMonth(new DateTime(2026, 11, 28), december, today));
+        Assert.Equal(new DateTime(2026, 2, 28), ScheduleDisplayDays.DateInMonth(new DateTime(2026, 1, 31), new DateTime(2026, 2, 1), today));
+    }
+
+    [Fact]
+    public void VisibleAnchor_KeepsMonthWhenSwitchingViews()
+    {
+        var july = new DateTime(2026, 7, 6);
+        var week = new Domain.ValueObjects.WeekInfo(july);
+        var monthStart = new DateTime(2026, 7, 1);
+
+        Assert.Equal(july, ScheduleDisplayDays.VisibleAnchor(ScheduleViewMode.Month, july, monthStart, week));
+        Assert.Equal(july, ScheduleDisplayDays.VisibleAnchor(ScheduleViewMode.Week, july, monthStart, week));
+        Assert.Equal(new DateTime(2026, 7, 28), ScheduleDisplayDays.VisibleAnchor(ScheduleViewMode.Month, new DateTime(2026, 11, 28), monthStart, week));
+        Assert.Equal(week.StartDate.Date, ScheduleDisplayDays.VisibleAnchor(ScheduleViewMode.Week, new DateTime(2026, 11, 28), monthStart, week));
+    }
+
+    [Fact]
+    public void WeekView_IncludesSaturdayAndSundayWhenEnabled()
+    {
+        var week = new Domain.ValueObjects.WeekInfo(new DateTime(2026, 11, 23));
+        var days = ScheduleDisplayDays.Get(ScheduleViewMode.Week, week.StartDate, week.StartDate, week, showWeekend: true);
+
+        Assert.Equal(7, days.Count);
+        Assert.Equal(DayOfWeek.Monday, days[0].DayOfWeek);
+        Assert.Equal(DayOfWeek.Saturday, days[5].DayOfWeek);
+        Assert.Equal(DayOfWeek.Sunday, days[6].DayOfWeek);
+    }
+}
+
+public sealed class UiLayoutMigrationTests
+{
+    [Fact]
+    public void OldSettings_TurnWeekendOn()
+    {
+        var state = new UiLayoutState { ShowWeekend = false, SettingsVersion = null };
+        UiLayoutSettings.ApplyMigrations(state);
+        Assert.True(state.ShowWeekend);
+        Assert.Equal(UiLayoutSettings.CurrentVersion, state.SettingsVersion);
+    }
+
+    [Fact]
+    public void Version2_KeepsExplicitWeekendOff()
+    {
+        var state = new UiLayoutState { ShowWeekend = false, SettingsVersion = 2 };
+        UiLayoutSettings.ApplyMigrations(state);
+        Assert.False(state.ShowWeekend);
     }
 }
 

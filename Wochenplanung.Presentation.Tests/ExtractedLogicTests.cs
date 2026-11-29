@@ -87,6 +87,33 @@ public sealed class ScheduleGridLayoutTests
         Assert.Equal(ScheduleGridLayout.DefaultDayColumnWidth, ScheduleGridLayout.GetDefaultColumnWidth(3));
         Assert.Equal(0, ScheduleGridLayout.GetDefaultColumnWidth(17, 7));
     }
+
+    [Fact]
+    public void EnsureColumnWidths_ResetsWhenSwitchingWeekToMonth()
+    {
+        var widths = new List<double> { 28, 180, 8, 400, 8, 400, 8, 400, 8, 400, 8, 400, 8, 0 };
+        ScheduleGridLayout.EnsureColumnWidths(widths, 5, 30);
+
+        Assert.Equal(ScheduleGridLayout.TotalColumnCount(30), widths.Count);
+        Assert.Equal(ScheduleGridLayout.DefaultDayColumnWidth, widths[ScheduleGridLayout.DayContentColumn(0)]);
+        Assert.Equal(ScheduleGridLayout.DefaultDayColumnWidth, widths[ScheduleGridLayout.DayContentColumn(5)]);
+        Assert.Equal(ScheduleGridLayout.DefaultDayColumnWidth, widths[ScheduleGridLayout.DayContentColumn(29)]);
+        Assert.True(ScheduleGridLayout.ComputeContentWidth(widths, 30) > 30 * ScheduleColumnLayout.MonthDayColumnMinWidth);
+    }
+
+    [Fact]
+    public void FitDayColumns_MakesAllMonthDaysEqualAndFillWidth()
+    {
+        var widths = new List<double>();
+        var total = ScheduleGridLayout.FitDayColumnsToAvailableWidth(widths, 31, 1550);
+
+        Assert.Equal(ScheduleGridLayout.TotalColumnCount(31), widths.Count);
+        var day0 = widths[ScheduleGridLayout.DayContentColumn(0)];
+        var day30 = widths[ScheduleGridLayout.DayContentColumn(30)];
+        Assert.Equal(day0, day30);
+        Assert.True(day0 >= ScheduleColumnLayout.MonthDayColumnMinWidth);
+        Assert.InRange(total, 1540, 1560);
+    }
 }
 
 public sealed class SoftWrapTextTests

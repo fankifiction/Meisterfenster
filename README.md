@@ -4,6 +4,14 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.1.1
+
+- Wochenansicht zeigt Sa/So standardmässig (im Hamburger abschaltbar)
+- Monatsansicht füllt das Fenster, Spalten und Einträge bleiben ausgerichtet
+- Heutiger Tag bleibt in Woche und Monat farblich markiert; das Datum oben rechts folgt dem sichtbaren Monat
+- Wechsel Tag/Woche/Monat bleibt im aktuellen Zeitraum, springt nicht auf heute
+- Vorlagen per Rechtsklick abschliessen (Standard und Pendente)
+
 ## Neu in 2.1.0
 
 - Sprache umschalten gilt sofort, ohne Neustart

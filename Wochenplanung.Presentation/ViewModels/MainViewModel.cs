@@ -148,7 +148,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _showStatisticsButton = true;
     [ObservableProperty] private bool _showAbsenceButton = true;
     [ObservableProperty] private bool _showRestoreButton = true;
-    [ObservableProperty] private bool _showWeekend;
+    [ObservableProperty] private bool _showWeekend = true;
     [ObservableProperty] private bool _showInactiveEmployees;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TxtTemplateHint))]
@@ -317,6 +317,7 @@ public partial class MainViewModel : ObservableObject
         : Tr("+ Vorlage", "+ Template", "+ Modèle", "+ Modello");
     public string TxtMoveToPending => Tr("Zu Pendenten verschieben", "Move to pending", "Déplacer vers en attente", "Sposta tra i pendenti");
     public string TxtMoveToStandard => Tr("Zu Standard verschieben", "Move to default tasks", "Déplacer vers les tâches standard", "Sposta tra le attività standard");
+    public string TxtCompleteTemplate => Tr("Abschliessen", "Complete", "Terminer", "Completa");
     public string TxtContextAddPending => Tr("Zu Pendenten hinzufügen", "Add to pending", "Ajouter aux tâches en attente", "Aggiungi ai pendenti");
     public string TxtContextAlreadyPending => Tr("Bereits bei den Pendenten", "Already in pending", "Déjà dans les tâches en attente", "Già tra i pendenti");
     public string TxtMoveTaskTooltip => Tr(
@@ -786,22 +787,10 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SwitchToWeekViewAsync()
-    {
-        CurrentViewMode = ScheduleViewMode.Week;
-        CurrentWeek = new WeekInfo(DateTime.Now);
-        SelectedDate = DateTime.Today;
-        await LoadDataAsync();
-    }
+    private Task SwitchToWeekViewAsync() => SwitchToViewKeepingPeriodAsync(ScheduleViewMode.Week);
 
     [RelayCommand]
-    private async Task SwitchToDayViewAsync()
-    {
-        CurrentViewMode = ScheduleViewMode.Day;
-        SelectedDate = DateTime.Now;
-        CurrentWeek = new WeekInfo(SelectedDate);
-        await LoadDataAsync();
-    }
+    private Task SwitchToDayViewAsync() => SwitchToViewKeepingPeriodAsync(ScheduleViewMode.Day);
 
     [RelayCommand]
     private async Task CurrentDayCommandAsync()
@@ -819,9 +808,11 @@ public partial class MainViewModel : ObservableObject
     private async Task CurrentMonthCommandAsync()
     {
         CurrentViewMode = ScheduleViewMode.Month;
-        CurrentMonthStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+        CurrentMonthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        SetSelectedDateSilent(DateTime.Today);
         await LoadDataAsync();
         OnPropertyChanged(nameof(CurrentMonthStart));
+        OnPropertyChanged(nameof(SelectedDate));
         OnPropertyChanged(nameof(WeekHeaderText));
     }
 
@@ -841,11 +832,16 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SwitchToMonthViewAsync()
+    private Task SwitchToMonthViewAsync() => SwitchToViewKeepingPeriodAsync(ScheduleViewMode.Month);
+
+    private async Task SwitchToViewKeepingPeriodAsync(ScheduleViewMode mode)
     {
-        CurrentViewMode = ScheduleViewMode.Month;
-        CurrentMonthStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
-        await LoadDataAsync();
+        var anchor = ScheduleDisplayDays.VisibleAnchor(CurrentViewMode, SelectedDate, CurrentMonthStart, CurrentWeek);
+        CurrentWeek = new WeekInfo(anchor);
+        CurrentMonthStart = new DateTime(anchor.Year, anchor.Month, 1);
+        SetSelectedDateSilent(anchor);
+        CurrentViewMode = mode;
+        await LoadTasksForCurrentViewAsync();
     }
 
     [RelayCommand]
@@ -867,6 +863,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             CurrentMonthStart = CurrentMonthStart.AddMonths(-1);
+            SetSelectedDateSilent(ScheduleDisplayDays.DateInMonth(SelectedDate, CurrentMonthStart));
             await LoadTasksForCurrentViewAsync();
         }
         finally
@@ -882,6 +879,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             CurrentMonthStart = CurrentMonthStart.AddMonths(1);
+            SetSelectedDateSilent(ScheduleDisplayDays.DateInMonth(SelectedDate, CurrentMonthStart));
             await LoadTasksForCurrentViewAsync();
         }
         finally
@@ -890,20 +888,15 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    public List<DateTime> GetDisplayDays()
+    private void SetSelectedDateSilent(DateTime date)
     {
-        if (CurrentViewMode == ScheduleViewMode.Day)
-            return new List<DateTime> { SelectedDate.Date };
-        if (CurrentViewMode == ScheduleViewMode.Month)
-        {
-            var days = new List<DateTime>();
-            var monthEnd = CurrentMonthStart.AddMonths(1).AddDays(-1);
-            for (var d = CurrentMonthStart; d <= monthEnd; d = d.AddDays(1))
-                days.Add(d);
-            return days;
-        }
-        return CurrentWeek.GetDays(includeWeekend: ShowWeekend);
+        _suppressSelectedDateSideEffects = true;
+        try { SelectedDate = date.Date; }
+        finally { _suppressSelectedDateSideEffects = false; }
     }
+
+    public List<DateTime> GetDisplayDays() =>
+        ScheduleDisplayDays.Get(CurrentViewMode, SelectedDate, CurrentMonthStart, CurrentWeek, ShowWeekend);
 
     public string? GetHolidayLabel(DateTime day) =>
         SwissPublicHolidays.ForYear(day.Year).FirstOrDefault(h => h.Date.Date == day.Date)?.NameDe;
@@ -2322,6 +2315,31 @@ public partial class MainViewModel : ObservableObject
         await SaveTemplatesToFileAsync();
     }
 
+    [RelayCommand]
+    private async Task CompleteTemplateAsync(TaskTemplate? template)
+    {
+        if (template == null)
+            return;
+
+        var result = MessageBox.Show(
+            string.Format(
+                Tr("Aufgabe '{0}' abschliessen und aus der Liste entfernen?", "Complete task '{0}' and remove it from the list?", "Terminer la tâche '{0}' et la retirer de la liste ?", "Completare l'attività '{0}' e rimuoverla dall'elenco?"),
+                template.Description),
+            TxtCompleteTemplate,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        DefaultTasks.Remove(template);
+        SelectedTaskTemplates.Remove(template);
+        if (SelectedTaskTemplate == template)
+            SelectedTaskTemplate = null;
+        await SaveTemplatesToFileAsync();
+        DeleteTemplateCommand.NotifyCanExecuteChanged();
+        EditTemplateCommand.NotifyCanExecuteChanged();
+    }
+
     public async Task AddTaskAsFavoriteAsync(WorkTask? task)
     {
         if (task == null || string.IsNullOrWhiteSpace(task.Description))
@@ -2774,6 +2792,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TxtTemplateHint));
         OnPropertyChanged(nameof(TxtMoveToPending));
         OnPropertyChanged(nameof(TxtMoveToStandard));
+        OnPropertyChanged(nameof(TxtCompleteTemplate));
         OnPropertyChanged(nameof(TxtContextAddPending));
         OnPropertyChanged(nameof(TxtContextAlreadyPending));
         OnPropertyChanged(nameof(TxtTemplatePanelResizeTooltip));
@@ -2910,7 +2929,7 @@ public partial class MainViewModel : ObservableObject
             ShowStatisticsButton = s.ShowStatisticsButton ?? true;
             ShowAbsenceButton = s.ShowAbsenceButton ?? true;
             ShowRestoreButton = s.ShowRestoreButton ?? true;
-            ShowWeekend = s.ShowWeekend ?? false;
+            ShowWeekend = s.ShowWeekend ?? true;
             ShowInactiveEmployees = s.ShowInactiveEmployees ?? false;
             ShowPendingTemplates = s.ShowPendingTemplates ?? false;
         }
@@ -2961,6 +2980,7 @@ public partial class MainViewModel : ObservableObject
         state.ShowWeekend = ShowWeekend;
         state.ShowInactiveEmployees = ShowInactiveEmployees;
         state.ShowPendingTemplates = ShowPendingTemplates;
+        state.SettingsVersion = UiLayoutSettings.CurrentVersion;
         UiLayoutSettings.Save(state);
     }
 

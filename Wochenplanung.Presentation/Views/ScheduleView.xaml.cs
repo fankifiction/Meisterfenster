@@ -295,16 +295,36 @@ public partial class ScheduleView : UserControl
             var headerGrid = FindName("HeaderGrid") as Grid;
             if (ScheduleColumnLayout.UseFixedDayWidths(_lastDayCount))
             {
-                ApplyFixedDayViewport(grid, viewport);
+                var available = viewport;
+                if (available < 80)
+                    available = Math.Max(80, scroll.ActualWidth - SystemParameters.VerticalScrollBarWidth);
+                var total = ScheduleGridLayout.FitDayColumnsToAvailableWidth(_columnWidths, _lastDayCount, available);
+                ApplyColumnWidthsToRows();
+                ApplyFixedDayViewport(grid, total);
                 if (headerGrid != null)
-                    ApplyFixedDayViewport(headerGrid, viewport);
-                scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
+                    ApplyFixedDayViewport(headerGrid, total);
+                grid.Width = total;
+                grid.MaxWidth = total;
+                if (headerGrid != null)
+                {
+                    headerGrid.Width = total;
+                    headerGrid.MinWidth = total;
+                    headerGrid.MaxWidth = total;
+                }
+                scroll.HorizontalScrollBarVisibility = total > available + 1
+                    ? ScrollBarVisibility.Auto
+                    : ScrollBarVisibility.Disabled;
             }
             else
             {
+                grid.ClearValue(WidthProperty);
+                grid.ClearValue(MaxWidthProperty);
                 ApplyFlexibleDayViewport(grid);
                 if (headerGrid != null)
+                {
+                    headerGrid.ClearValue(MaxWidthProperty);
                     ApplyFlexibleDayViewport(headerGrid);
+                }
                 scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
             }
         }
@@ -324,18 +344,23 @@ public partial class ScheduleView : UserControl
 
         header.HorizontalAlignment = HorizontalAlignment.Left;
         var width = 0d;
-        if (FindName("ScheduleGrid") is Grid body && body.ActualWidth > 80)
+        if (ScheduleColumnLayout.UseFixedDayWidths(_lastDayCount) && _columnWidths.Count > 0)
+            width = ScheduleGridLayout.ComputeContentWidth(_columnWidths, _lastDayCount);
+        if (width < 80 && FindName("ScheduleGrid") is Grid body && body.ActualWidth > 80)
             width = body.ActualWidth;
         if (width < 80)
             width = scroll.ViewportWidth;
         if (width < 80)
-            width = scroll.ActualWidth;
+            width = Math.Max(0, scroll.ActualWidth - SystemParameters.VerticalScrollBarWidth);
         if (width < 80)
             return;
 
         header.Width = width;
         header.MinWidth = width;
-        header.ClearValue(MaxWidthProperty);
+        if (ScheduleColumnLayout.UseFixedDayWidths(_lastDayCount))
+            header.MaxWidth = width;
+        else
+            header.ClearValue(MaxWidthProperty);
     }
 
     private static void ApplyFixedDayViewport(Grid grid, double viewport)
@@ -396,7 +421,11 @@ public partial class ScheduleView : UserControl
             return;
 
         for (var i = 0; i < headerGrid.ColumnDefinitions.Count && i < _columnWidths.Count; i++)
-            headerGrid.ColumnDefinitions[i].Width = CreateColumnWidth(i);
+            ApplyWidthToColumn(headerGrid.ColumnDefinitions[i], i);
+
+        var lockWidth = ScheduleColumnLayout.UseFixedDayWidths(_lastDayCount)
+            ? ScheduleGridLayout.ComputeContentWidth(_columnWidths, _lastDayCount)
+            : 0;
 
         foreach (var child in scheduleGrid.Children)
         {
@@ -404,8 +433,37 @@ public partial class ScheduleView : UserControl
                 continue;
 
             for (var i = 0; i < row.ColumnDefinitions.Count && i < _columnWidths.Count; i++)
-                row.ColumnDefinitions[i].Width = CreateColumnWidth(i);
+                ApplyWidthToColumn(row.ColumnDefinitions[i], i);
+
+            if (lockWidth > 80)
+            {
+                row.Width = lockWidth;
+                row.MinWidth = lockWidth;
+                row.MaxWidth = lockWidth;
+            }
+            else
+            {
+                row.ClearValue(WidthProperty);
+                row.ClearValue(MinWidthProperty);
+                row.ClearValue(MaxWidthProperty);
+            }
         }
+    }
+
+    private void ApplyWidthToColumn(ColumnDefinition definition, int index)
+    {
+        definition.Width = CreateColumnWidth(index);
+        if (!ScheduleColumnLayout.UseFixedDayWidths(_lastDayCount) || IsSplitterColumn(index) || IsFillerColumn(index) || index >= _columnWidths.Count)
+        {
+            definition.ClearValue(ColumnDefinition.MaxWidthProperty);
+            return;
+        }
+
+        var pixels = Math.Max(1, _columnWidths[index]);
+        if (IsDayContentColumn(index))
+            pixels = Math.Max(ScheduleColumnLayout.MonthDayColumnMinWidth, pixels);
+        definition.MinWidth = pixels;
+        definition.MaxWidth = pixels;
     }
 
     /// <summary>Vormerken für Drag; Doppelklick öffnet das Aufgabenfenster.</summary>
@@ -499,8 +557,12 @@ public partial class ScheduleView : UserControl
         var toStandard = CreateThemeMenuItem(viewModel.TxtMoveToStandard, ContextMenuIcon.Paste);
         toStandard.IsEnabled = template.IsPending;
         toStandard.Click += async (_, _) => await viewModel.MoveTemplateToStandardCommand.ExecuteAsync(template);
+        var complete = CreateThemeMenuItem(viewModel.TxtCompleteTemplate, ContextMenuIcon.Complete);
+        complete.Click += async (_, _) => await viewModel.CompleteTemplateCommand.ExecuteAsync(template);
         menu.Items.Add(toPending);
         menu.Items.Add(toStandard);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(complete);
         fe.ContextMenu = menu;
     }
 
@@ -532,8 +594,9 @@ public partial class ScheduleView : UserControl
         if (scheduleGrid == null || headerGrid == null) return;
 
         var days = viewModel.GetDisplayDays();
+        var previousDayCount = _lastDayCount;
+        CaptureColumnWidths(headerGrid, previousDayCount);
         _lastDayCount = days.Count;
-        CaptureColumnWidths(headerGrid, days.Count);
         
         // Lösche vorhandene Inhalte
         headerGrid.Children.Clear();
@@ -548,7 +611,7 @@ public partial class ScheduleView : UserControl
         _contentUpdateGeneration++;
         ClearRangePreview();
 
-        EnsureColumnWidths(days.Count);
+        EnsureColumnWidths(previousDayCount, days.Count);
         FitScheduleGridToViewport();
 
         // Spalten: Grip | Mitarbeiter | Split | Tag0 | Split | Tag1 | ... | Split
@@ -612,12 +675,11 @@ public partial class ScheduleView : UserControl
         for (int i = 0; i < days.Count; i++)
         {
             var day = days[i];
-            var shortName = CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day.DayOfWeek);
             var headerBorder = new Border
             {
                 BorderBrush = borderBrush,
                 BorderThickness = new Thickness(0, 0, 1, 1),
-                Padding = new Thickness(10, 10, 10, 10),
+                Padding = days.Count >= 14 ? new Thickness(4, 8, 4, 8) : new Thickness(10, 10, 10, 10),
                 Cursor = Cursors.Hand,
                 Tag = day.Date
             };
@@ -625,12 +687,16 @@ public partial class ScheduleView : UserControl
             var holiday = viewModel.GetHolidayLabel(day.Date);
             var headerText = new TextBlock
             {
-                Text = string.IsNullOrEmpty(holiday)
-                    ? $"{shortName}\n{day:dd.MM.yyyy}"
-                    : $"{shortName}\n{day:dd.MM.yyyy}\n{holiday}",
+                Text = ScheduleColumnLayout.FormatDayHeader(day, days.Count, holiday, viewModel.TxtToday),
                 TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = days.Count >= 14 ? 11 : 13,
                 FontWeight = FontWeights.SemiBold,
-                ToolTip = holiday
+                ToolTip = day.Date == DateTime.Today
+                    ? $"{viewModel.TxtToday}, {CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day.DayOfWeek)} {day:dd.MM.yyyy}"
+                    : string.IsNullOrEmpty(holiday)
+                        ? $"{CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day.DayOfWeek)} {day:dd.MM.yyyy}"
+                        : holiday
             };
             ApplyDayHeaderAppearance(headerBorder, headerText, day.Date, viewModel, selectedDayBg, headerBg, textPrimary);
             
@@ -737,8 +803,7 @@ public partial class ScheduleView : UserControl
             headerBorder.Tag = day.Date;
             if (headerBorder.Child is TextBlock headerText)
             {
-                var shortName = CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day.DayOfWeek);
-                headerText.Text = $"{shortName}\n{day:dd.MM.yyyy}";
+                headerText.Text = ScheduleColumnLayout.FormatDayHeader(day, days.Count, viewModel.GetHolidayLabel(day.Date), viewModel.TxtToday);
                 ApplyDayHeaderAppearance(headerBorder, headerText, day.Date, viewModel, selectedDayBg, headerBg, textPrimary);
             }
             else
@@ -1027,7 +1092,7 @@ public partial class ScheduleView : UserControl
                 {
                     BorderBrush = softBorder,
                     BorderThickness = new Thickness(0, 0, 1, 1),
-                    Padding = new Thickness(5),
+                    Padding = days.Count >= 14 ? new Thickness(1) : new Thickness(5),
                     Background = ResolveDayColumnBackground(day, employee.Id, bandBg, selectedDayBg, viewModel),
                     MinHeight = 60,
                     AllowDrop = true,
@@ -1537,7 +1602,14 @@ public partial class ScheduleView : UserControl
             {
                 if (dayBorder.Tag is not ValueTuple<Employee, DateTime> tag)
                     continue;
+                var isToday = tag.Item2.Date == DateTime.Today;
                 dayBorder.Background = ResolveDayColumnBackground(tag.Item2.Date, tag.Item1.Id, bandBg, selectedDayBg, viewModel);
+                dayBorder.BorderBrush = isToday
+                    ? TodayColumnAccent()
+                    : ThemeBrush("BorderBrush", Brushes.LightGray);
+                dayBorder.BorderThickness = isToday
+                    ? new Thickness(0, 0, 1, 3)
+                    : new Thickness(0, 0, 1, 1);
                 if (dayBorder.Child is not Panel panel)
                     continue;
                 foreach (var child in panel.Children)
@@ -1843,7 +1915,12 @@ public partial class ScheduleView : UserControl
     private static Brush TodayColumnBackground() =>
         new SolidColorBrush(App.IsDarkMode
             ? Color.FromRgb(0x8B, 0x4A, 0x4A)
-            : Color.FromRgb(0xF8, 0xD0, 0xCC));
+            : Color.FromRgb(0xF2, 0xA8, 0xA0));
+
+    private static Brush TodayColumnAccent() =>
+        new SolidColorBrush(App.IsDarkMode
+            ? Color.FromRgb(0xE0, 0x7A, 0x70)
+            : Color.FromRgb(0xC0, 0x45, 0x3A));
 
     private Brush ResolveDayColumnBackground(
         DateTime day,
@@ -1872,22 +1949,38 @@ public partial class ScheduleView : UserControl
         var isSelected = viewModel.IsScheduleColumnHeaderHighlighted(day.Date);
         var isHoliday = !string.IsNullOrEmpty(viewModel.GetHolidayLabel(day.Date));
         if (isToday)
+        {
             header.Background = TodayColumnBackground();
+            header.BorderBrush = TodayColumnAccent();
+            header.BorderThickness = new Thickness(0, 0, 1, 3);
+        }
         else if (isSelected)
+        {
             header.Background = selectedDayBg;
+            header.BorderBrush = ThemeBrush("BorderBrush", Brushes.LightGray);
+            header.BorderThickness = new Thickness(0, 0, 1, 1);
+        }
         else if (isHoliday)
+        {
             header.Background = new SolidColorBrush(Color.FromRgb(255, 236, 179));
+            header.BorderBrush = ThemeBrush("BorderBrush", Brushes.LightGray);
+            header.BorderThickness = new Thickness(0, 0, 1, 1);
+        }
         else
+        {
             header.Background = headerBg;
+            header.BorderBrush = ThemeBrush("BorderBrush", Brushes.LightGray);
+            header.BorderThickness = new Thickness(0, 0, 1, 1);
+        }
 
         if (headerText != null)
         {
             headerText.FontWeight = isToday ? FontWeights.Bold : FontWeights.SemiBold;
-            headerText.Foreground = textPrimary;
+            headerText.Foreground = isToday ? TodayColumnAccent() : textPrimary;
         }
     }
 
-    private enum ContextMenuIcon { Edit, Delete, Copy, Paste, Favorite }
+    private enum ContextMenuIcon { Edit, Delete, Copy, Paste, Favorite, Complete }
 
     private ContextMenu CreateThemeContextMenu() =>
         new() { MinWidth = 200 };
@@ -1983,6 +2076,16 @@ public partial class ScheduleView : UserControl
                 Data = Geometry.Parse("M4,3 H9 C9.5,3 10,3.5 10,4 V9 C10,9.5 9.5,10 9,10 H4 C3.5,10 3,9.5 3,9 V4 C3,3.5 3.5,3 4,3 Z M5,1.5 H8 C8.3,1.5 8.5,1.7 8.5,2 V3 H4.5 V2 C4.5,1.7 4.7,1.5 5,1.5"),
                 Stroke = stroke,
                 StrokeThickness = thickness,
+                StrokeLineJoin = PenLineJoin.Round,
+                Fill = Brushes.Transparent
+            },
+            ContextMenuIcon.Complete => new Path
+            {
+                Data = Geometry.Parse("M2,7 L5.5,10.5 L12,3"),
+                Stroke = stroke,
+                StrokeThickness = thickness,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
                 StrokeLineJoin = PenLineJoin.Round,
                 Fill = Brushes.Transparent
             },
@@ -2253,24 +2356,8 @@ public partial class ScheduleView : UserControl
         }
     }
 
-    private void EnsureColumnWidths(int dayCount)
-    {
-        var expected = TotalColumnCount(dayCount);
-        while (_columnWidths.Count < expected)
-        {
-            var index = _columnWidths.Count;
-            _columnWidths.Add(GetDefaultColumnWidth(index, dayCount));
-        }
-
-        while (_columnWidths.Count > expected)
-            _columnWidths.RemoveAt(_columnWidths.Count - 1);
-
-        for (var i = 0; i < expected; i++)
-        {
-            if (IsSplitterColumn(i))
-                _columnWidths[i] = SplitterColumnWidth;
-        }
-    }
+    private void EnsureColumnWidths(int previousDayCount, int dayCount) =>
+        ScheduleGridLayout.EnsureColumnWidths(_columnWidths, previousDayCount, dayCount);
 
     private static bool IsSplitterColumn(int index) => ScheduleGridLayout.IsSplitterColumn(index);
 
@@ -2304,11 +2391,13 @@ public partial class ScheduleView : UserControl
 
         if (IsDayContentColumn(index))
         {
-            return new ColumnDefinition
+            var definition = new ColumnDefinition
             {
                 Width = CreateColumnWidth(index),
                 MinWidth = ScheduleColumnLayout.DayColumnMinWidth(_lastDayCount)
             };
+            ApplyWidthToColumn(definition, index);
+            return definition;
         }
 
         return new ColumnDefinition
@@ -2410,11 +2499,11 @@ public partial class ScheduleView : UserControl
         if (colIndex < _columnWidths.Count)
         {
             var columnWidth = _columnWidths[colIndex];
-            if (columnWidth > 40)
-                return Math.Clamp(columnWidth - 28, 48, 400);
+            if (columnWidth > 16)
+                return Math.Clamp(columnWidth - 8, 16, 400);
         }
 
-        return 140;
+        return _lastDayCount >= 14 ? 28 : 140;
     }
 
     private static void ApplyWrappedTextMaxWidth(DependencyObject parent, double maxWidth)
