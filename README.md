@@ -4,6 +4,14 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.0.2
+
+- Standard- und Pendente-Aufgaben (Umschalter, neueste oben)
+- Wochenende (Sa/So) in der Wochenansicht
+- Monatsansicht: ganzer Monat, heutiger Tag, Datumsanzeige und Spaltenflucht
+- Wechsel Tag/Woche/Monat bleibt im sichtbaren Zeitraum
+- Button «Plan im WLAN» entfernt (gehört zur 2.1-Linie)
+
 ## Neu in 2.0.0
 
 - Tabellen immer in `dbo`; Windows-Benutzer bekommt `DEFAULT_SCHEMA = dbo`
@@ -15,7 +23,6 @@ Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 - Endzeit im Aufgabendialog; Stundenrechnung nutzt echte Zeiten, sonst 8 h
 - SQL-Rollen `meisterfenster_planen` und `meisterfenster_lesen` (`installer/sql-rollen.sql`)
 - Vorlagen werden gemerged, nicht mehr komplett gelöscht und neu geschrieben
-- Plan im Büro-WLAN als Nur-Lesen-Seite (Button «Plan im WLAN», Port 5088)
 - GitHub-Release mit Setup bei Tag `v*`
 - Schweizer Feiertage in der Tageskopfzeile; Farbpunkte in der Farbwahl
 

@@ -147,16 +147,12 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _showStatisticsButton = true;
     [ObservableProperty] private bool _showAbsenceButton = true;
     [ObservableProperty] private bool _showRestoreButton = true;
-    [ObservableProperty] private bool _showWeekend;
+    [ObservableProperty] private bool _showWeekend = true;
     [ObservableProperty] private bool _showInactiveEmployees;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TxtTemplateHint))]
     [NotifyPropertyChangedFor(nameof(TxtTemplateAdd))]
     private bool _showPendingTemplates;
-    [ObservableProperty] private bool _isPlanShareRunning;
-    [ObservableProperty] private string _planShareUrl = string.Empty;
-
-    private readonly PlanShareHost _planShare = new();
     private List<Employee> _allEmployees = new();
 
     public bool IsReadOnly => !_databaseOptions.CanWrite;
@@ -244,9 +240,6 @@ public partial class MainViewModel : ObservableObject
     public string TxtEditEmployee => Tr("Mitarbeiter bearbeiten", "Edit employee", "Modifier employé", "Modifica dipendente");
     public string TxtDeleteEmployee => Tr("Mitarbeiter ausblenden", "Hide employee", "Masquer l'employé", "Nascondi dipendente");
     public string TxtSearch => Tr("Suchen", "Search", "Rechercher", "Cerca");
-    public string TxtShareWlan => IsPlanShareRunning
-        ? Tr("WLAN-Plan stoppen", "Stop WLAN plan", "Arrêter le plan Wi-Fi", "Ferma piano Wi-Fi")
-        : Tr("Plan im WLAN", "Plan on WLAN", "Plan sur le Wi-Fi", "Piano in Wi-Fi");
     public string TxtShowWeekend => Tr("Wochenende anzeigen (Sa/So)", "Show weekend (Sat/Sun)", "Afficher le week-end (sam/dim)", "Mostra weekend (sab/dom)");
     public string TxtShowInactiveEmployees => Tr("Ausgeblendete Mitarbeiter zeigen", "Show hidden employees", "Afficher les employés masqués", "Mostra dipendenti nascosti");
     public string TxtReadOnlyBanner => Tr(
@@ -757,22 +750,10 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SwitchToWeekViewAsync()
-    {
-        CurrentViewMode = ScheduleViewMode.Week;
-        CurrentWeek = new WeekInfo(DateTime.Now);
-        SelectedDate = DateTime.Today;
-        await LoadDataAsync();
-    }
+    private Task SwitchToWeekViewAsync() => SwitchToViewKeepingPeriodAsync(ScheduleViewMode.Week);
 
     [RelayCommand]
-    private async Task SwitchToDayViewAsync()
-    {
-        CurrentViewMode = ScheduleViewMode.Day;
-        SelectedDate = DateTime.Now;
-        CurrentWeek = new WeekInfo(SelectedDate);
-        await LoadDataAsync();
-    }
+    private Task SwitchToDayViewAsync() => SwitchToViewKeepingPeriodAsync(ScheduleViewMode.Day);
 
     [RelayCommand]
     private async Task CurrentDayCommandAsync()
@@ -790,9 +771,11 @@ public partial class MainViewModel : ObservableObject
     private async Task CurrentMonthCommandAsync()
     {
         CurrentViewMode = ScheduleViewMode.Month;
-        CurrentMonthStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+        CurrentMonthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        SetSelectedDateSilent(DateTime.Today);
         await LoadDataAsync();
         OnPropertyChanged(nameof(CurrentMonthStart));
+        OnPropertyChanged(nameof(SelectedDate));
         OnPropertyChanged(nameof(WeekHeaderText));
     }
 
@@ -812,11 +795,16 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SwitchToMonthViewAsync()
+    private Task SwitchToMonthViewAsync() => SwitchToViewKeepingPeriodAsync(ScheduleViewMode.Month);
+
+    private async Task SwitchToViewKeepingPeriodAsync(ScheduleViewMode mode)
     {
-        CurrentViewMode = ScheduleViewMode.Month;
-        CurrentMonthStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
-        await LoadDataAsync();
+        var anchor = ScheduleDisplayDays.VisibleAnchor(CurrentViewMode, SelectedDate, CurrentMonthStart, CurrentWeek);
+        CurrentWeek = new WeekInfo(anchor);
+        CurrentMonthStart = new DateTime(anchor.Year, anchor.Month, 1);
+        SetSelectedDateSilent(anchor);
+        CurrentViewMode = mode;
+        await LoadTasksForCurrentViewAsync();
     }
 
     [RelayCommand]
@@ -838,6 +826,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             CurrentMonthStart = CurrentMonthStart.AddMonths(-1);
+            SetSelectedDateSilent(ScheduleDisplayDays.DateInMonth(SelectedDate, CurrentMonthStart));
             await LoadTasksForCurrentViewAsync();
         }
         finally
@@ -853,6 +842,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             CurrentMonthStart = CurrentMonthStart.AddMonths(1);
+            SetSelectedDateSilent(ScheduleDisplayDays.DateInMonth(SelectedDate, CurrentMonthStart));
             await LoadTasksForCurrentViewAsync();
         }
         finally
@@ -861,20 +851,15 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    public List<DateTime> GetDisplayDays()
+    private void SetSelectedDateSilent(DateTime date)
     {
-        if (CurrentViewMode == ScheduleViewMode.Day)
-            return new List<DateTime> { SelectedDate.Date };
-        if (CurrentViewMode == ScheduleViewMode.Month)
-        {
-            var days = new List<DateTime>();
-            var monthEnd = CurrentMonthStart.AddMonths(1).AddDays(-1);
-            for (var d = CurrentMonthStart; d <= monthEnd; d = d.AddDays(1))
-                days.Add(d);
-            return days;
-        }
-        return CurrentWeek.GetDays(includeWeekend: ShowWeekend);
+        _suppressSelectedDateSideEffects = true;
+        try { SelectedDate = date.Date; }
+        finally { _suppressSelectedDateSideEffects = false; }
     }
+
+    public List<DateTime> GetDisplayDays() =>
+        ScheduleDisplayDays.Get(CurrentViewMode, SelectedDate, CurrentMonthStart, CurrentWeek, ShowWeekend);
 
     public string? GetHolidayLabel(DateTime day) =>
         SwissPublicHolidays.ForYear(day.Year).FirstOrDefault(h => h.Date.Date == day.Date)?.NameDe;
@@ -1777,44 +1762,6 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void TogglePlanShare()
-    {
-        if (_planShare.IsRunning)
-        {
-            _planShare.Stop();
-            IsPlanShareRunning = false;
-            PlanShareUrl = string.Empty;
-            OnPropertyChanged(nameof(TxtShareWlan));
-            return;
-        }
-
-        try
-        {
-            _planShare.Start(() => PlanShareHost.BuildHtml(CurrentWeek, Employees, Tasks));
-            IsPlanShareRunning = true;
-            PlanShareUrl = _planShare.PublicUrl ?? string.Empty;
-            OnPropertyChanged(nameof(TxtShareWlan));
-            MessageBox.Show(
-                string.Format(
-                    Tr("Plan im Büro-WLAN (nur lesen):\n{0}\n\nHandy im gleichen WLAN öffnet diese Adresse. Firewall ggf. Port 5088 erlauben.", "Read-only plan on office WLAN:\n{0}\n\nOpen this address on a phone in the same WLAN. Allow firewall port 5088 if needed.", "Plan en lecture seule sur le Wi-Fi :\n{0}", "Piano in sola lettura sul Wi-Fi:\n{0}"),
-                    PlanShareUrl),
-                TxtShareWlan,
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            _planShare.Stop();
-            IsPlanShareRunning = false;
-            MessageBox.Show(
-                $"{Tr("WLAN-Ansicht konnte nicht gestartet werden", "Could not start the WLAN view", "Impossible de démarrer la vue Wi-Fi", "Impossibile avviare la vista Wi-Fi")}:\n{ex.Message}",
-                TxtShareWlan,
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
-    }
-
     private void ShowTaskOperationError(Exception ex, string logMessage)
     {
         _logger.LogError(ex, logMessage);
@@ -2557,7 +2504,6 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TxtEditEmployee));
         OnPropertyChanged(nameof(TxtDeleteEmployee));
         OnPropertyChanged(nameof(TxtSearch));
-        OnPropertyChanged(nameof(TxtShareWlan));
         OnPropertyChanged(nameof(TxtShowWeekend));
         OnPropertyChanged(nameof(TxtShowInactiveEmployees));
         OnPropertyChanged(nameof(TxtReadOnlyBanner));
@@ -2719,7 +2665,7 @@ public partial class MainViewModel : ObservableObject
             ShowStatisticsButton = s.ShowStatisticsButton ?? true;
             ShowAbsenceButton = s.ShowAbsenceButton ?? true;
             ShowRestoreButton = s.ShowRestoreButton ?? true;
-            ShowWeekend = s.ShowWeekend ?? false;
+            ShowWeekend = s.ShowWeekend ?? true;
             ShowInactiveEmployees = s.ShowInactiveEmployees ?? false;
             ShowPendingTemplates = s.ShowPendingTemplates ?? false;
         }
@@ -2768,6 +2714,7 @@ public partial class MainViewModel : ObservableObject
         state.ShowAbsenceButton = ShowAbsenceButton;
         state.ShowRestoreButton = ShowRestoreButton;
         state.ShowWeekend = ShowWeekend;
+        state.SettingsVersion = UiLayoutSettings.CurrentVersion;
         state.ShowInactiveEmployees = ShowInactiveEmployees;
         state.ShowPendingTemplates = ShowPendingTemplates;
         UiLayoutSettings.Save(state);

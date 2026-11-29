@@ -508,8 +508,6 @@
                                     <Button Content="{Binding TxtAbsence}" Command="{Binding ShowAbsenceReportCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}" ToolTip="{Binding TxtAbsenceTooltip}"
                                             Visibility="{Binding ShowAbsenceButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                     <Button Content="{Binding TxtSearch}" Command="{Binding SearchPlanCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}"/>
-                                    <Button Content="{Binding TxtShareWlan}" Command="{Binding TogglePlanShareCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}"
-                                            ToolTip="{Binding PlanShareUrl}"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>

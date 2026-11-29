@@ -45,6 +45,7 @@ public sealed class UiLayoutState
     public bool? ShowWeekend { get; set; }
     public bool? ShowInactiveEmployees { get; set; }
     public bool? ShowPendingTemplates { get; set; }
+    public int? SettingsVersion { get; set; }
 }
 
 public static class UiLayoutSettings
@@ -52,6 +53,7 @@ public static class UiLayoutSettings
     public const double DefaultTemplatePanelWidth = 200;
     public const double MinTemplatePanelWidth = 140;
     public const double MaxTemplatePanelWidth = 720;
+    public const int CurrentVersion = 2;
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
@@ -68,19 +70,38 @@ public static class UiLayoutSettings
         Save(state);
     }
 
+    public static UiLayoutState ApplyMigrations(UiLayoutState state)
+    {
+        var version = state.SettingsVersion ?? 0;
+        if (version < 2)
+        {
+            state.ShowWeekend = true;
+            state.SettingsVersion = CurrentVersion;
+        }
+
+        return state;
+    }
+
     public static UiLayoutState Load()
     {
         try
         {
+            UiLayoutState state;
             if (!File.Exists(FilePath))
-                return new UiLayoutState();
+                state = new UiLayoutState();
+            else
+                state = JsonSerializer.Deserialize<UiLayoutState>(File.ReadAllText(FilePath), JsonOptions)
+                    ?? new UiLayoutState();
 
-            var state = JsonSerializer.Deserialize<UiLayoutState>(File.ReadAllText(FilePath), JsonOptions);
-            return state ?? new UiLayoutState();
+            var version = state.SettingsVersion ?? 0;
+            ApplyMigrations(state);
+            if ((state.SettingsVersion ?? 0) != version)
+                Save(state);
+            return state;
         }
         catch
         {
-            return new UiLayoutState();
+            return ApplyMigrations(new UiLayoutState());
         }
     }
 
