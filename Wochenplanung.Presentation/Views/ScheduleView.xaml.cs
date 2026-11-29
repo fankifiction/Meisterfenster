@@ -555,8 +555,12 @@ public partial class ScheduleView : UserControl
         var toStandard = CreateThemeMenuItem(viewModel.TxtMoveToStandard, ContextMenuIcon.Paste);
         toStandard.IsEnabled = template.IsPending;
         toStandard.Click += async (_, _) => await viewModel.MoveTemplateToStandardCommand.ExecuteAsync(template);
+        var complete = CreateThemeMenuItem(viewModel.TxtCompleteTemplate, ContextMenuIcon.Complete);
+        complete.Click += async (_, _) => await viewModel.CompleteTemplateCommand.ExecuteAsync(template);
         menu.Items.Add(toPending);
         menu.Items.Add(toStandard);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(complete);
         fe.ContextMenu = menu;
     }
 
@@ -1975,7 +1979,7 @@ public partial class ScheduleView : UserControl
         }
     }
 
-    private enum ContextMenuIcon { Edit, Delete, Copy, Paste, Favorite }
+    private enum ContextMenuIcon { Edit, Delete, Copy, Paste, Favorite, Complete }
 
     private ContextMenu CreateThemeContextMenu() =>
         new() { MinWidth = 200 };
@@ -2071,6 +2075,16 @@ public partial class ScheduleView : UserControl
                 Data = Geometry.Parse("M4,3 H9 C9.5,3 10,3.5 10,4 V9 C10,9.5 9.5,10 9,10 H4 C3.5,10 3,9.5 3,9 V4 C3,3.5 3.5,3 4,3 Z M5,1.5 H8 C8.3,1.5 8.5,1.7 8.5,2 V3 H4.5 V2 C4.5,1.7 4.7,1.5 5,1.5"),
                 Stroke = stroke,
                 StrokeThickness = thickness,
+                StrokeLineJoin = PenLineJoin.Round,
+                Fill = Brushes.Transparent
+            },
+            ContextMenuIcon.Complete => new Path
+            {
+                Data = Geometry.Parse("M2,7 L5.5,10.5 L12,3"),
+                Stroke = stroke,
+                StrokeThickness = thickness,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
                 StrokeLineJoin = PenLineJoin.Round,
                 Fill = Brushes.Transparent
             },

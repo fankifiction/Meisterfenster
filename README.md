@@ -4,6 +4,10 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.0.3
+
+- Rechtsklick auf Standard- und Pendente-Aufgaben: Abschliessen (entfernt die Vorlage aus der Liste)
+
 ## Neu in 2.0.2
 
 - Standard- und Pendente-Aufgaben (Umschalter, neueste oben)

@@ -290,6 +290,7 @@ public partial class MainViewModel : ObservableObject
             "★ Preferiti in alto, altrimenti le più nuove. Trascina su un giorno, o doppio clic per la finestra attività.");
     public string TxtMoveToPending => Tr("Zu Pendenten verschieben", "Move to pending", "Déplacer vers en attente", "Sposta tra i pendenti");
     public string TxtMoveToStandard => Tr("Zu Standard verschieben", "Move to default tasks", "Déplacer vers les tâches standard", "Sposta tra le attività standard");
+    public string TxtCompleteTemplate => Tr("Abschliessen", "Complete", "Terminer", "Completa");
     public string TxtContextAddPending => Tr("Zu Pendenten hinzufügen", "Add to pending", "Ajouter aux tâches en attente", "Aggiungi ai pendenti");
     public string TxtContextAlreadyPending => Tr("Bereits bei den Pendenten", "Already in pending", "Déjà dans les tâches en attente", "Già tra i pendenti");
     public string TxtMoveTaskTooltip => Tr(
@@ -2117,6 +2118,31 @@ public partial class MainViewModel : ObservableObject
         await SaveTemplatesToFileAsync();
     }
 
+    [RelayCommand]
+    private async Task CompleteTemplateAsync(TaskTemplate? template)
+    {
+        if (template == null)
+            return;
+
+        var result = MessageBox.Show(
+            string.Format(
+                Tr("Aufgabe '{0}' abschliessen und aus der Liste entfernen?", "Complete task '{0}' and remove it from the list?", "Terminer la tâche '{0}' et la retirer de la liste ?", "Completare l'attività '{0}' e rimuoverla dall'elenco?"),
+                template.Description),
+            TxtCompleteTemplate,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        DefaultTasks.Remove(template);
+        SelectedTaskTemplates.Remove(template);
+        if (SelectedTaskTemplate == template)
+            SelectedTaskTemplate = null;
+        await SaveTemplatesToFileAsync();
+        DeleteTemplateCommand.NotifyCanExecuteChanged();
+        EditTemplateCommand.NotifyCanExecuteChanged();
+    }
+
     public async Task AddTaskAsFavoriteAsync(WorkTask? task)
     {
         if (task == null || string.IsNullOrWhiteSpace(task.Description))
@@ -2527,6 +2553,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TxtStandardTasks));
         OnPropertyChanged(nameof(TxtPendingTasks));
         OnPropertyChanged(nameof(TxtMoveToPending));
+        OnPropertyChanged(nameof(TxtCompleteTemplate));
         OnPropertyChanged(nameof(TxtMoveToStandard));
         OnPropertyChanged(nameof(TxtContextAddPending));
         OnPropertyChanged(nameof(TxtContextAlreadyPending));
