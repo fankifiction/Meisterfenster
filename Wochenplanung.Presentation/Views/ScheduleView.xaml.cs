@@ -50,6 +50,7 @@ public partial class ScheduleView : UserControl
     private Window? _hostWindow;
     private bool _layoutBusy;
     private readonly DispatcherTimer _resizeLayoutTimer = new() { Interval = TimeSpan.FromMilliseconds(80) };
+    private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(20) };
     private const double SplitterColumnWidth = ScheduleGridLayout.SplitterColumnWidth;
 
     private static int DayContentColumn(int dayIndex) => ScheduleGridLayout.DayContentColumn(dayIndex);
@@ -68,6 +69,7 @@ public partial class ScheduleView : UserControl
             _resizeLayoutTimer.Stop();
             ApplyScheduleSizeLayout();
         };
+        _clockTimer.Tick += (_, _) => RefreshWorkshopClock();
     }
 
     private void ScheduleView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -199,12 +201,15 @@ public partial class ScheduleView : UserControl
             viewModel.LoadDataCommand.Execute(null);
             ScheduleRebuild();
         }
+        RefreshWorkshopClock();
+        _clockTimer.Start();
     }
 
     private void ScheduleView_Unloaded(object sender, RoutedEventArgs e)
     {
         SaveTemplatePanelWidth();
         _resizeLayoutTimer.Stop();
+        _clockTimer.Stop();
         if (_hostWindow != null)
         {
             _hostWindow.SizeChanged -= HostWindow_SizeChanged;
@@ -769,6 +774,7 @@ public partial class ScheduleView : UserControl
             rowIndex++;
         }
 
+        RefreshDayLoadStrip(viewModel);
         QueueScheduleSizeLayout();
     }
 
@@ -979,6 +985,7 @@ public partial class ScheduleView : UserControl
             }, System.Windows.Threading.DispatcherPriority.Loaded);
         }
 
+        RefreshDayLoadStrip(viewModel);
         QueueScheduleSizeLayout();
     }
 
@@ -1236,6 +1243,13 @@ public partial class ScheduleView : UserControl
             });
         }
 
+        var card = new Grid { MinWidth = 72 };
+        card.Children.Add(stack);
+        card.Children.Add(CreateRivet(HorizontalAlignment.Left, VerticalAlignment.Top));
+        card.Children.Add(CreateRivet(HorizontalAlignment.Right, VerticalAlignment.Top));
+        card.Children.Add(CreateRivet(HorizontalAlignment.Left, VerticalAlignment.Bottom));
+        card.Children.Add(CreateRivet(HorizontalAlignment.Right, VerticalAlignment.Bottom));
+
         return new Border
         {
             Background = cardBg,
@@ -1246,9 +1260,20 @@ public partial class ScheduleView : UserControl
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             MinWidth = 72,
-            Child = stack
+            Child = card
         };
     }
+
+    private static Ellipse CreateRivet(HorizontalAlignment horizontal, VerticalAlignment vertical) =>
+        new()
+        {
+            Width = 5,
+            Height = 5,
+            Fill = new SolidColorBrush(Color.FromArgb(70, 30, 24, 20)),
+            HorizontalAlignment = horizontal,
+            VerticalAlignment = vertical,
+            Margin = new Thickness(1)
+        };
 
     private void FillDayCellTasks(
         Border dayBorder,
@@ -1271,6 +1296,7 @@ public partial class ScheduleView : UserControl
         tasksPanel.Children.Clear();
         tasksPanel.ClipToBounds = true;
         var emptyBg = cellBg;
+        var hasWork = false;
 
         foreach (var task in orderedSlots)
         {
@@ -1287,11 +1313,34 @@ public partial class ScheduleView : UserControl
                 continue;
             }
 
+            hasWork = true;
             tasksPanel.Children.Add(CreateLightweightTaskChip(
                 viewModel, task, day, employee, days, dayIndex, selectedEmployeeBg, selectedTaskBorder));
         }
 
-        dayBorder.Child = tasksPanel;
+        if (!hasWork && (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday))
+        {
+            var rest = new Grid();
+            rest.Children.Add(new TextBlock
+            {
+                Text = day.ToString("ddd", CultureInfo.CurrentCulture),
+                FontSize = days.Count >= 14 ? 11 : 20,
+                FontWeight = FontWeights.Bold,
+                Opacity = 0.16,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransform = new RotateTransform(-22),
+                Foreground = ThemeBrush("TextSecondaryBrush", Brushes.Gray),
+                IsHitTestVisible = false
+            });
+            rest.Children.Add(tasksPanel);
+            dayBorder.Child = rest;
+        }
+        else
+        {
+            dayBorder.Child = tasksPanel;
+        }
         if (dayBorder.IsLoaded || dayBorder.ActualWidth > 0)
             UpdateWrappedTextWidths(dayBorder);
     }
@@ -1337,17 +1386,10 @@ public partial class ScheduleView : UserControl
         };
         textBlock.MaxWidth = GetDayChipWrapWidth(dayIndex);
 
-        var rail = new Border
-        {
-            Width = 5,
-            Background = new SolidColorBrush(TaskColorConverter.ResolveRail(task.Color, App.IsDarkMode)),
-            CornerRadius = new CornerRadius(9, 0, 0, 9),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment = VerticalAlignment.Stretch
-        };
+        var rail = CreateTicketPunchRail(TaskColorConverter.ResolveRail(task.Color, App.IsDarkMode));
         var chipBody = CreateTaskChipBody(viewModel, task, day, textBlock);
         var chipGrid = new Grid();
-        chipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5) });
+        chipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
         chipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         Grid.SetColumn(rail, 0);
         Grid.SetColumn(chipBody, 1);
@@ -1772,11 +1814,78 @@ public partial class ScheduleView : UserControl
         return false;
     }
 
-    private static async Task FlashCellAsync(Border cell)
+    private UIElement CreateTicketPunchRail(Color railColor)
+    {
+        var hole = TryFindResource("SurfaceBrush") as Brush ?? Brushes.White;
+        var stack = new StackPanel
+        {
+            Width = 10,
+            Background = new SolidColorBrush(railColor),
+            VerticalAlignment = VerticalAlignment.Stretch
+        };
+        for (var i = 0; i < 5; i++)
+        {
+            stack.Children.Add(new Ellipse
+            {
+                Width = 5,
+                Height = 5,
+                Fill = hole,
+                Margin = new Thickness(2.5, 4, 2.5, 0),
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+        }
+        return stack;
+    }
+
+    private void RefreshWorkshopClock()
+    {
+        if (FindName("WorkshopClock") is not TextBlock clock)
+            return;
+        clock.Text = DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture);
+    }
+
+    private void RefreshDayLoadStrip(MainViewModel viewModel)
+    {
+        if (FindName("DayLoadStrip") is not StackPanel strip)
+            return;
+
+        strip.Children.Clear();
+        var days = viewModel.GetDisplayDays();
+        if (days.Count > 16)
+            return;
+
+        var fillBrush = ThemeBrush("PrimaryBrush", Brushes.SaddleBrown);
+        var todayBrush = TodayColumnAccent();
+        foreach (var day in days)
+        {
+            var count = DayLoadMeter.CountTasksOnDay(viewModel.FilteredTasks, day);
+            var fill = DayLoadMeter.Fill(count);
+            var isToday = day.Date == DateTime.Today;
+            strip.Children.Add(new Ellipse
+            {
+                Width = 8,
+                Height = 8,
+                Margin = new Thickness(0, 0, 5, 0),
+                Stroke = isToday ? todayBrush : fillBrush,
+                StrokeThickness = isToday ? 1.6 : 1,
+                Fill = fill <= 0.01
+                    ? Brushes.Transparent
+                    : new SolidColorBrush((fillBrush as SolidColorBrush)?.Color ?? Color.FromRgb(0xC4, 0x5C, 0x32))
+                    {
+                        Opacity = Math.Max(0.25, fill)
+                    },
+                ToolTip = $"{day:ddd dd.MM}: {count}"
+            });
+        }
+    }
+
+    private async Task FlashCellAsync(Border cell)
     {
         var original = cell.Background;
-        cell.Background = new SolidColorBrush(Color.FromRgb(186, 230, 253));
-        await Task.Delay(220);
+        cell.Background = TodayColumnAccent();
+        cell.Opacity = 0.45;
+        await Task.Delay(180);
+        cell.Opacity = 1;
         cell.Background = original;
     }
 
@@ -2049,16 +2158,27 @@ public partial class ScheduleView : UserControl
 
         if (icon == ContextMenuIcon.Favorite)
         {
-            return new TextBlock
+            var pin = new Grid { Width = 16, Height = 16, Margin = new Thickness(0, 0, 10, 0) };
+            pin.Children.Add(new Ellipse
             {
-                Text = "★",
-                FontSize = 14,
-                Foreground = stroke,
-                Width = 16,
-                Margin = new Thickness(0, 0, 10, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                TextAlignment = TextAlignment.Center
-            };
+                Width = 9,
+                Height = 9,
+                Stroke = stroke,
+                StrokeThickness = thickness,
+                Fill = ThemeBrush("PrimaryBrush", Brushes.SaddleBrown),
+                VerticalAlignment = VerticalAlignment.Top,
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+            pin.Children.Add(new Line
+            {
+                X1 = 8,
+                Y1 = 9,
+                X2 = 8,
+                Y2 = 16,
+                Stroke = stroke,
+                StrokeThickness = thickness
+            });
+            return pin;
         }
 
         if (icon == ContextMenuIcon.Copy)

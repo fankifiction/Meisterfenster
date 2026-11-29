@@ -31,7 +31,7 @@ public static class ScheduleColumnLayout
             : day.ToString("dd.MM.yyyy", culture);
         var text = $"{name}\n{date}";
         if (day.Date == DateTime.Today && !string.IsNullOrWhiteSpace(todayLabel))
-            text += $"\n{todayLabel}";
+            text += $"\n☀ {todayLabel}";
         else if (!string.IsNullOrWhiteSpace(holiday))
             text += $"\n{holiday}";
         return text;

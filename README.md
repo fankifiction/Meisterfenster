@@ -4,6 +4,11 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.2.1
+
+- Auslastungsperlen unter dem Titel, Werkstattuhr, gelochte Auftragskarten
+- Wochenende mit Ruhe-Wasserzeichen, Favoriten als Reissnagel, Stempel beim Ablegen
+
 ## Neu in 2.2.0
 
 - Design «Ziegel & Salbei»: Fensterkreuz-Menü, Atelier-Schublade, Filter als Studio-Leiste
