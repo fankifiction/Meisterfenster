@@ -1172,7 +1172,8 @@ public partial class ScheduleView : UserControl
             var outline = new Border
             {
                 BorderBrush = outlineBrush,
-                BorderThickness = new Thickness(1.5),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(2),
                 IsHitTestVisible = false
             };
             Grid.SetColumnSpan(outline, TotalColumnCount(days.Count));
@@ -1204,9 +1205,9 @@ public partial class ScheduleView : UserControl
         stack.Children.Add(new TextBlock
         {
             Text = number,
-            FontSize = 18,
+            FontSize = 16,
             FontWeight = FontWeights.Bold,
-            Foreground = textPrimary,
+            Foreground = (Brush)(System.Windows.Application.Current?.TryFindResource("PrimaryBrush") ?? textPrimary),
             TextAlignment = TextAlignment.Center,
             Margin = new Thickness(0, 0, 0, 2)
         });
@@ -1239,8 +1240,8 @@ public partial class ScheduleView : UserControl
         {
             Background = cardBg,
             BorderBrush = cardBorder,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(12),
             Padding = new Thickness(8, 10, 8, 10),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -1328,7 +1329,7 @@ public partial class ScheduleView : UserControl
         {
             Text = label,
             FontSize = 11,
-            Foreground = (Brush)(TryFindResource("TaskChipTextBrush") ?? new SolidColorBrush(Color.FromRgb(0x1A, 0x23, 0x32))),
+            Foreground = (Brush)(TryFindResource("TaskChipTextBrush") ?? new SolidColorBrush(Color.FromRgb(0x1B, 0x17, 0x12))),
             FontWeight = FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -1336,20 +1337,38 @@ public partial class ScheduleView : UserControl
         };
         textBlock.MaxWidth = GetDayChipWrapWidth(dayIndex);
 
+        var rail = new Border
+        {
+            Width = 5,
+            Background = new SolidColorBrush(TaskColorConverter.ResolveRail(task.Color, App.IsDarkMode)),
+            CornerRadius = new CornerRadius(9, 0, 0, 9),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch
+        };
+        var chipBody = CreateTaskChipBody(viewModel, task, day, textBlock);
+        var chipGrid = new Grid();
+        chipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5) });
+        chipGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(rail, 0);
+        Grid.SetColumn(chipBody, 1);
+        chipGrid.Children.Add(rail);
+        chipGrid.Children.Add(chipBody);
+
         var taskBorder = new Border
         {
             Background = isSelectedTask ? selectedEmployeeBg : taskBrush,
-            Margin = new Thickness(2),
-            Padding = new Thickness(7, 5, 7, 5),
+            Margin = new Thickness(2, 2, 2, 3),
+            Padding = new Thickness(0, 5, 7, 5),
             MinHeight = TaskSlotMinHeight,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            CornerRadius = new CornerRadius(7),
+            CornerRadius = new CornerRadius(9),
             Cursor = isSelectedTask ? Cursors.SizeAll : Cursors.Hand,
-            BorderThickness = isSelectedTaskDay ? new Thickness(3) : (isSelectedTask ? new Thickness(1) : new Thickness(0)),
+            BorderThickness = isSelectedTaskDay ? new Thickness(2) : (isSelectedTask ? new Thickness(1) : new Thickness(0)),
             BorderBrush = selectedTaskBorder,
             Tag = (task, day),
             ToolTip = TaskAuditText.FormatTooltip(task),
-            Child = CreateTaskChipBody(viewModel, task, day, textBlock)
+            Child = chipGrid,
+            ClipToBounds = true
         };
 
         taskBorder.MouseLeftButtonDown += (_, ev) =>
@@ -1507,7 +1526,7 @@ public partial class ScheduleView : UserControl
         }
 
         icons.Children.Add(copyGrip);
-        textBlock.Margin = new Thickness(0, 0, 44, 0);
+        textBlock.Margin = new Thickness(8, 0, 44, 0);
 
         var body = new Grid();
         body.Children.Add(textBlock);
@@ -1912,15 +1931,17 @@ public partial class ScheduleView : UserControl
     private Brush ThemeBrush(string resourceKey, Brush fallback) =>
         (Brush)(TryFindResource(resourceKey) ?? fallback);
 
-    private static Brush TodayColumnBackground() =>
-        new SolidColorBrush(App.IsDarkMode
-            ? Color.FromRgb(0x8B, 0x4A, 0x4A)
-            : Color.FromRgb(0xF2, 0xA8, 0xA0));
+    private Brush TodayColumnBackground() =>
+        TryFindResource("TodayBackgroundBrush") as Brush
+        ?? new SolidColorBrush(App.IsDarkMode
+            ? Color.FromRgb(0x4A, 0x2A, 0x24)
+            : Color.FromRgb(0xF3, 0xD4, 0xC8));
 
-    private static Brush TodayColumnAccent() =>
-        new SolidColorBrush(App.IsDarkMode
-            ? Color.FromRgb(0xE0, 0x7A, 0x70)
-            : Color.FromRgb(0xC0, 0x45, 0x3A));
+    private Brush TodayColumnAccent() =>
+        TryFindResource("TodayAccentBrush") as Brush
+        ?? new SolidColorBrush(App.IsDarkMode
+            ? Color.FromRgb(0xE0, 0x8A, 0x7A)
+            : Color.FromRgb(0xB2, 0x4A, 0x3C));
 
     private Brush ResolveDayColumnBackground(
         DateTime day,

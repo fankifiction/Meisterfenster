@@ -10,7 +10,8 @@
              d:DesignHeight="600" d:DesignWidth="1200"
              Focusable="True"
              PreviewKeyDown="ScheduleView_PreviewKeyDown"
-             Background="{DynamicResource BackgroundBrush}">
+             FontFamily="{StaticResource AppFontFamily}"
+             Background="{DynamicResource CanvasBrush}">
     <UserControl.Resources>
         <converters:TaskColorConverter x:Key="TaskColorConverter"/>
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
@@ -24,8 +25,8 @@
                     <ControlTemplate TargetType="CheckBox">
                         <Border x:Name="Chip"
                                 Padding="10,7"
-                                CornerRadius="8"
-                                Background="{DynamicResource HeaderBrush}"
+                                CornerRadius="14"
+                                Background="{DynamicResource ToolbarClusterBrush}"
                                 BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -47,9 +48,9 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Chip" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
                                 <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
-                                <Setter TargetName="Indicator" Property="Background" Value="White"/>
-                                <Setter TargetName="Indicator" Property="BorderBrush" Value="White"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource OnPrimaryBrush}"/>
+                                <Setter TargetName="Indicator" Property="BorderBrush" Value="{DynamicResource OnPrimaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -57,15 +58,102 @@
             </Setter>
         </Style>
         <Style x:Key="OptionsSectionCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource HeaderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ToolbarClusterBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="12"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="14"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
+        <Style x:Key="ToolbarClusterStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ToolbarClusterBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+        <Style x:Key="FilterPullStyle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Padding="4,2">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="18" Height="6" CornerRadius="3"
+                                        Background="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Text="▾" FontSize="14"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chevron" Property="Text" Value="▴"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CabinetTabControlStyle" TargetType="TabControl">
+            <Setter Property="TabStripPlacement" Value="Left"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource DockBrush}"
+                                    CornerRadius="0,0,0,24" Padding="10,14,8,14">
+                                <TabPanel IsItemsHost="True"/>
+                            </Border>
+                            <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" Padding="16,14,16,16">
+                                <ContentPresenter ContentSource="SelectedContent"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CabinetTabItemStyle" TargetType="TabItem">
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="MinHeight" Value="70"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Pane" CornerRadius="14" Padding="6,8"
+                                Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Pane" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="Pane" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pane" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
-    <Grid Margin="12" MinWidth="400">
+    <Grid Margin="10" MinWidth="400">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -73,12 +161,15 @@
         
         <!-- Header-Karte: responsive – Titel hat immer Platz, Buttons scrollen bei wenig Platz -->
         <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" 
-                Padding="16" Margin="0,0,0,12"
-                CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                Padding="0" Margin="0,0,0,10"
+                CornerRadius="20" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="Black"/>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="1" Opacity="0.07" Color="#1B1712"/>
             </Border.Effect>
-            <Grid>
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Height="7" Background="{DynamicResource PrimaryBrush}"
+                        CornerRadius="20,20,0,0"/>
+            <Grid Margin="16,12,16,14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -95,15 +186,33 @@
                     </Grid.ColumnDefinitions>
                     
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="HamburgerOptionsButton" Content="☰" Margin="0,0,8,0" Style="{StaticResource SecondaryButtonStyle}" ToolTip="{Binding TxtOptions}"
-                                Click="HamburgerOptionsButton_Click" Width="36"/>
+                        <Button x:Name="HamburgerOptionsButton" Margin="0,0,12,0"
+                                Style="{StaticResource IconButtonStyle}" ToolTip="{Binding TxtOptions}"
+                                Click="HamburgerOptionsButton_Click">
+                            <Grid Width="16" Height="16">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Row="0" Grid.Column="0" Margin="0,0,1,1" CornerRadius="1" Background="{DynamicResource PrimaryBrush}"/>
+                                <Border Grid.Row="0" Grid.Column="1" Margin="1,0,0,1" CornerRadius="1" Background="{DynamicResource PrimaryBrush}" Opacity="0.45"/>
+                                <Border Grid.Row="1" Grid.Column="0" Margin="0,1,1,0" CornerRadius="1" Background="{DynamicResource PrimaryBrush}" Opacity="0.45"/>
+                                <Border Grid.Row="1" Grid.Column="1" Margin="1,1,0,0" CornerRadius="1" Background="{DynamicResource PrimaryBrush}"/>
+                            </Grid>
+                        </Button>
                     </StackPanel>
                     
-                    <TextBlock Grid.Column="1" HorizontalAlignment="Stretch" TextAlignment="Center"
-                               VerticalAlignment="Center"
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding TxtBrand}" FontSize="11" FontWeight="Bold"
+                               Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,1"/>
+                    <TextBlock HorizontalAlignment="Left" TextAlignment="Left"
                                FontSize="{StaticResource FontSizeHeader}" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
-                               Foreground="{DynamicResource TextPrimaryBrush}" Margin="8,0">
+                               Foreground="{DynamicResource TextPrimaryBrush}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Text" Value="{Binding WeekHeaderText}"/>
@@ -126,6 +235,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+                    </StackPanel>
                     
                     <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Disabled" 
                                   HorizontalScrollBarVisibility="Auto" HorizontalAlignment="Right">
@@ -157,6 +267,7 @@
                             <Button Content="{Binding TxtToday}" Command="{Binding GoToTodayCommand}" 
                                     Margin="0,0,8,0" Style="{StaticResource PrimaryButtonStyle}"
                                     ToolTip="{Binding TxtTodayTooltip}"
+                                    Padding="16,7"
                                     Visibility="{Binding ShowTodayButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <Button Content="{Binding TxtNextWeek}" Command="{Binding NextWeekCommand}" Margin="0,0,8,0" Style="{StaticResource SecondaryButtonStyle}">
                                 <Button.Visibility>
@@ -210,55 +321,55 @@
                                     ToolTip="{Binding TxtRefreshTooltip}"/>
                             <TextBlock Text="{Binding TxtDatabaseStatus}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="8,0,0,0"/>
-                            <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="8,0" Height="22" VerticalAlignment="Center"/>
-                            <Button Content="{Binding TxtViewDay}" Command="{Binding SwitchToDayViewCommand}" Margin="2"
-                                    Visibility="{Binding ShowViewDayButton, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding CurrentViewMode}" Value="Day">
-                                                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderThickness" Value="0"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                            <Button Content="{Binding TxtViewWeek}" Command="{Binding SwitchToWeekViewCommand}" Margin="2"
-                                    Visibility="{Binding ShowViewWeekButton, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding CurrentViewMode}" Value="Week">
-                                                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderThickness" Value="0"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                            <Button Content="{Binding TxtViewMonth}" Command="{Binding SwitchToMonthViewCommand}" Margin="2"
-                                    Visibility="{Binding ShowViewMonthButton, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding CurrentViewMode}" Value="Month">
-                                                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderThickness" Value="0"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                            <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="8,0" Height="22" VerticalAlignment="Center"/>
-                            <Button Content="Excel" Command="{Binding ExportToExcelCommand}" Margin="0,0,4,0" Style="{StaticResource SecondaryButtonStyle}"
+                            <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="10,0" Height="18" VerticalAlignment="Center" Opacity="0.7"/>
+                            <Border Background="{DynamicResource DockBrush}" CornerRadius="22" Padding="4" Margin="2,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{Binding TxtViewDay}" Command="{Binding SwitchToDayViewCommand}" Margin="0"
+                                            Visibility="{Binding ShowViewDayButton, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SegmentedButtonStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding CurrentViewMode}" Value="Day">
+                                                        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Content="{Binding TxtViewWeek}" Command="{Binding SwitchToWeekViewCommand}" Margin="0"
+                                            Visibility="{Binding ShowViewWeekButton, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SegmentedButtonStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding CurrentViewMode}" Value="Week">
+                                                        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Content="{Binding TxtViewMonth}" Command="{Binding SwitchToMonthViewCommand}" Margin="0"
+                                            Visibility="{Binding ShowViewMonthButton, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SegmentedButtonStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding CurrentViewMode}" Value="Month">
+                                                        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <Button Content="Excel" Command="{Binding ExportToExcelCommand}" Margin="0,0,4,0" Style="{StaticResource QuietButtonStyle}"
                                     Visibility="{Binding ShowExcelButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                            <Button Content="PDF" Command="{Binding ExportToPdfCommand}" Style="{StaticResource SecondaryButtonStyle}"
+                            <Button Content="PDF" Command="{Binding ExportToPdfCommand}" Style="{StaticResource QuietButtonStyle}"
                                     Visibility="{Binding ShowPdfButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                            <Button Content="{Binding TxtPrint}" Command="{Binding PrintCommand}" Margin="4,0,0,0" Style="{StaticResource SecondaryButtonStyle}"
+                            <Button Content="{Binding TxtPrint}" Command="{Binding PrintCommand}" Margin="4,0,0,0" Style="{StaticResource QuietButtonStyle}"
                                     Visibility="{Binding ShowPrintButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
                         </StackPanel>
                     </ScrollViewer>
@@ -266,135 +377,142 @@
 
                 <Popup PlacementTarget="{Binding ElementName=HamburgerOptionsButton}"
                        Placement="Bottom"
-                       VerticalOffset="8"
+                       VerticalOffset="10"
+                       HorizontalOffset="-8"
                        DataContext="{Binding ElementName=HamburgerOptionsButton, Path=DataContext}"
                        StaysOpen="False"
                        IsOpen="{Binding IsOptionsPanelOpen, Mode=TwoWay}"
                        AllowsTransparency="True"
                        PopupAnimation="Fade">
-                    <Border Width="430"
+                    <Border Width="560" Height="420"
                             Background="{DynamicResource SurfaceBrush}"
                             BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="14"
-                            Padding="14">
+                            CornerRadius="8,24,24,24"
+                            Padding="0">
                         <Border.Effect>
-                            <DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.28" Color="Black"/>
+                            <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.22" Color="#1E1814"/>
                         </Border.Effect>
-                        <ScrollViewer MaxHeight="420">
-                            <StackPanel>
-                                <TextBlock Text="{Binding TxtOptions}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"/>
-                                <TextBlock Text="{Binding TxtButtons}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10"/>
-
-                                <Border Style="{StaticResource OptionsSectionCardStyle}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="{DynamicResource PrimaryBrush}"
+                                    CornerRadius="8,24,0,0" Padding="20,14">
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Right" Width="28" Height="28" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Row="0" Grid.Column="0" Margin="0,0,1,1" CornerRadius="1" Background="{DynamicResource OnPrimaryBrush}"/>
+                                        <Border Grid.Row="0" Grid.Column="1" Margin="1,0,0,1" CornerRadius="1" Background="{DynamicResource OnPrimaryBrush}" Opacity="0.45"/>
+                                        <Border Grid.Row="1" Grid.Column="0" Margin="0,1,1,0" CornerRadius="1" Background="{DynamicResource OnPrimaryBrush}" Opacity="0.45"/>
+                                        <Border Grid.Row="1" Grid.Column="1" Margin="1,1,0,0" CornerRadius="1" Background="{DynamicResource OnPrimaryBrush}"/>
+                                    </Grid>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding TxtOptionsButtonsSection}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                                        <WrapPanel>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtPrevNavGroup}" IsChecked="{Binding ShowPrevNavigationButtons}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtToday}" IsChecked="{Binding ShowTodayButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtCurrentNavGroup}" IsChecked="{Binding ShowCurrentNavigationButtons}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtNextNavGroup}" IsChecked="{Binding ShowNextNavigationButtons}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtViewDay}" IsChecked="{Binding ShowViewDayButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtViewWeek}" IsChecked="{Binding ShowViewWeekButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtViewMonth}" IsChecked="{Binding ShowViewMonthButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="Excel" IsChecked="{Binding ShowExcelButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="PDF" IsChecked="{Binding ShowPdfButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtPrint}" IsChecked="{Binding ShowPrintButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtBackup}" IsChecked="{Binding ShowBackupButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtCopyWeek}" IsChecked="{Binding ShowCopyWeekButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtStatistics}" IsChecked="{Binding ShowStatisticsButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtAbsence}" IsChecked="{Binding ShowAbsenceButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtRestore}" IsChecked="{Binding ShowRestoreButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtAddEmployee}" IsChecked="{Binding ShowAddEmployeeButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtEditEmployee}" IsChecked="{Binding ShowEditEmployeeButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtDeleteEmployee}" IsChecked="{Binding ShowDeleteEmployeeButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtAddTask}" IsChecked="{Binding ShowAddTaskButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtEditTask}" IsChecked="{Binding ShowEditTaskButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtDeleteTask}" IsChecked="{Binding ShowDeleteTaskButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtUndo}" IsChecked="{Binding ShowUndoButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtRedo}" IsChecked="{Binding ShowRedoButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtHoliday}" IsChecked="{Binding ShowHolidayButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtCompanyVacation}" IsChecked="{Binding ShowCompanyVacationButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtImport}" IsChecked="{Binding ShowImportButton}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtFilter}" IsChecked="{Binding ShowFilterBar}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtShowWeekend}" IsChecked="{Binding ShowWeekend}"/>
-                                            <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtShowInactiveEmployees}" IsChecked="{Binding ShowInactiveEmployees}"/>
-                                        </WrapPanel>
+                                        <TextBlock Text="{Binding TxtBrand}" FontSize="11" FontWeight="Bold"
+                                                   Foreground="{DynamicResource OnPrimaryBrush}" Opacity="0.85"/>
+                                        <TextBlock Text="{Binding TxtOptions}" FontSize="22" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource OnPrimaryBrush}"/>
                                     </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource OptionsSectionCardStyle}">
+                                </DockPanel>
+                            </Border>
+                            <TabControl Style="{StaticResource CabinetTabControlStyle}" ItemContainerStyle="{StaticResource CabinetTabItemStyle}">
+                                <TabItem>
+                                    <TabItem.Header>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="01" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding TxtOptionsThemeSection}" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                        </StackPanel>
+                                    </TabItem.Header>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding TxtOptionsThemeSection}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button Content="{Binding TxtThemeDark}" Command="{Binding SetDarkModeCommand}" Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding TxtOptionsThemeSection}" FontSize="18" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                                        <UniformGrid Columns="2">
+                                            <Button Command="{Binding SetLightModeCommand}" Margin="0,0,8,0">
                                                 <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsDarkModeEnabled}" Value="True">
-                                                                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Setter Property="BorderThickness" Value="0"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
-                                            <Button Content="{Binding TxtThemeLight}" Command="{Binding SetLightModeCommand}">
-                                                <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                    <Style TargetType="Button" BasedOn="{StaticResource ChoiceCardStyle}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsDarkModeEnabled}" Value="False">
                                                                 <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Button.Style>
+                                                <StackPanel>
+                                                    <TextBlock Text="☀" FontSize="22" Margin="0,0,0,6"/>
+                                                    <TextBlock Text="{Binding TxtThemeLight}" FontWeight="SemiBold"/>
+                                                </StackPanel>
                                             </Button>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource OptionsSectionCardStyle}" Margin="0,0,0,0">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding TxtOptionsLanguageSection}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button Content="DE" Command="{Binding SetLanguageGermanCommand}" Margin="0,0,8,0">
+                                            <Button Command="{Binding SetDarkModeCommand}">
                                                 <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                    <Style TargetType="Button" BasedOn="{StaticResource ChoiceCardStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDarkModeEnabled}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <StackPanel>
+                                                    <TextBlock Text="☾" FontSize="22" Margin="0,0,0,6"/>
+                                                    <TextBlock Text="{Binding TxtThemeDark}" FontWeight="SemiBold"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </TabItem>
+                                <TabItem>
+                                    <TabItem.Header>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="02" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding TxtOptionsLanguageSection}" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                        </StackPanel>
+                                    </TabItem.Header>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding TxtOptionsLanguageSection}" FontSize="18" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="DE" Command="{Binding SetLanguageGermanCommand}" Margin="0,0,10,0">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource CircleButtonStyle}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsGermanLanguage}" Value="True">
                                                                 <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
-                                            <Button Content="EN" Command="{Binding SetLanguageEnglishCommand}" Margin="0,0,8,0">
+                                            <Button Content="EN" Command="{Binding SetLanguageEnglishCommand}" Margin="0,0,10,0">
                                                 <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                    <Style TargetType="Button" BasedOn="{StaticResource CircleButtonStyle}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsEnglishLanguage}" Value="True">
                                                                 <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
-                                            <Button Content="FR" Command="{Binding SetLanguageFrenchCommand}" Margin="0,0,8,0">
+                                            <Button Content="FR" Command="{Binding SetLanguageFrenchCommand}" Margin="0,0,10,0">
                                                 <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                    <Style TargetType="Button" BasedOn="{StaticResource CircleButtonStyle}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsFrenchLanguage}" Value="True">
                                                                 <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -402,12 +520,12 @@
                                             </Button>
                                             <Button Content="IT" Command="{Binding SetLanguageItalianCommand}">
                                                 <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                    <Style TargetType="Button" BasedOn="{StaticResource CircleButtonStyle}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsItalianLanguage}" Value="True">
                                                                 <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -415,12 +533,63 @@
                                             </Button>
                                         </StackPanel>
                                     </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource OptionsSectionCardStyle}" Margin="0,10,0,0">
+                                </TabItem>
+                                <TabItem>
+                                    <TabItem.Header>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="03" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding TxtCabinetTools}" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                        </StackPanel>
+                                    </TabItem.Header>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding TxtOptionsButtonsSection}" FontSize="18" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                                            <WrapPanel>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtPrevNavGroup}" IsChecked="{Binding ShowPrevNavigationButtons}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtToday}" IsChecked="{Binding ShowTodayButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtCurrentNavGroup}" IsChecked="{Binding ShowCurrentNavigationButtons}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtNextNavGroup}" IsChecked="{Binding ShowNextNavigationButtons}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtViewDay}" IsChecked="{Binding ShowViewDayButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtViewWeek}" IsChecked="{Binding ShowViewWeekButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtViewMonth}" IsChecked="{Binding ShowViewMonthButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="Excel" IsChecked="{Binding ShowExcelButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="PDF" IsChecked="{Binding ShowPdfButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtPrint}" IsChecked="{Binding ShowPrintButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtBackup}" IsChecked="{Binding ShowBackupButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtCopyWeek}" IsChecked="{Binding ShowCopyWeekButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtStatistics}" IsChecked="{Binding ShowStatisticsButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtAbsence}" IsChecked="{Binding ShowAbsenceButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtRestore}" IsChecked="{Binding ShowRestoreButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtAddEmployee}" IsChecked="{Binding ShowAddEmployeeButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtEditEmployee}" IsChecked="{Binding ShowEditEmployeeButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtDeleteEmployee}" IsChecked="{Binding ShowDeleteEmployeeButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtAddTask}" IsChecked="{Binding ShowAddTaskButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtEditTask}" IsChecked="{Binding ShowEditTaskButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtDeleteTask}" IsChecked="{Binding ShowDeleteTaskButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtUndo}" IsChecked="{Binding ShowUndoButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtRedo}" IsChecked="{Binding ShowRedoButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtHoliday}" IsChecked="{Binding ShowHolidayButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtCompanyVacation}" IsChecked="{Binding ShowCompanyVacationButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtImport}" IsChecked="{Binding ShowImportButton}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtFilter}" IsChecked="{Binding ShowFilterBar}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtShowWeekend}" IsChecked="{Binding ShowWeekend}"/>
+                                                <CheckBox Style="{StaticResource OptionsCheckBoxStyle}" Content="{Binding TxtShowInactiveEmployees}" IsChecked="{Binding ShowInactiveEmployees}"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </TabItem>
+                                <TabItem>
+                                    <TabItem.Header>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="04" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding TxtCabinetShop}" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                        </StackPanel>
+                                    </TabItem.Header>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding TxtDatabaseSettings}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                                        <TextBlock Text="{Binding TxtDatabaseStatus}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{Binding TxtDatabaseSettings}" FontSize="18" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{Binding TxtDatabaseStatus}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,12" TextWrapping="Wrap"/>
                                         <Button Content="{Binding TxtDatabaseSettings}"
                                                 Command="{Binding OpenDatabaseSettingsCommand}"
                                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -429,41 +598,41 @@
                                                   Content="{Binding TxtAutoReload}"
                                                   IsChecked="{Binding IsAutoReloadEnabled}"
                                                   ToolTip="{Binding TxtAutoReloadHint}"
-                                                  Margin="0,10,0,4"
+                                                  Margin="0,14,0,4"
                                                   Visibility="{Binding IsServerMode, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                         <TextBlock Text="{Binding TxtAutoReloadHint}"
                                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                                    FontSize="11"
                                                    TextWrapping="Wrap"
                                                    Visibility="{Binding IsServerMode, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                        <Border Margin="0,16,0,0"
+                                                Visibility="{Binding ShowDemoTools, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding TxtDemoSection}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                                                <Button Content="{Binding TxtSeedDemo}"
+                                                        Command="{Binding SeedDemoDataCommand}"
+                                                        Style="{StaticResource SecondaryButtonStyle}"
+                                                        HorizontalAlignment="Left"
+                                                        ToolTip="{Binding TxtSeedDemoTooltip}"/>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource OptionsSectionCardStyle}" Margin="0,10,0,0"
-                                        Visibility="{Binding ShowDemoTools, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding TxtDemoSection}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
-                                        <Button Content="{Binding TxtSeedDemo}"
-                                                Command="{Binding SeedDemoDataCommand}"
-                                                Style="{StaticResource SecondaryButtonStyle}"
-                                                HorizontalAlignment="Left"
-                                                ToolTip="{Binding TxtSeedDemoTooltip}"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
+                                </TabItem>
+                            </TabControl>
+                        </DockPanel>
                     </Border>
                 </Popup>
                 
                 <!-- Toolbar: responsive, kann bei wenig Platz scrollen -->
-                <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" 
-                        Padding="8" Margin="0,12,0,0"
-                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                <Border Grid.Row="1" Background="Transparent" CornerRadius="10" 
+                        Padding="0" Margin="0,12,0,0"
+                        BorderThickness="0">
                     <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="3" Padding="8,5" Background="{DynamicResource HeaderBrush}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Border Style="{StaticResource ToolbarClusterStyle}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding TxtEmployeesGroup}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,8,0"/>
+                                    <Border Width="4" Height="22" CornerRadius="2" Background="{DynamicResource PrimaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding TxtEmployeesGroup}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,8,0"/>
                                     <Button Content="{Binding TxtAddEmployee}" Command="{Binding AddEmployeeCommand}" Margin="2" Style="{StaticResource PrimaryButtonStyle}"
                                             Visibility="{Binding ShowAddEmployeeButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                     <Button Content="{Binding TxtEditEmployee}" Command="{Binding EditEmployeeCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}"
@@ -473,9 +642,10 @@
                                     <Button Content="{Binding TxtHiddenEmployees}" Command="{Binding OpenHiddenEmployeesCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}"/>
                                 </StackPanel>
                             </Border>
-                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="3" Padding="8,5" Background="{DynamicResource HeaderBrush}">
+                            <Border Style="{StaticResource ToolbarClusterStyle}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding TxtTasksGroup}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,8,0"/>
+                                    <Border Width="4" Height="22" CornerRadius="2" Background="{DynamicResource AccentStripeBrushB}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding TxtTasksGroup}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,8,0"/>
                                     <Button Content="{Binding TxtAddTask}" Command="{Binding AddTaskCommand}" Margin="2" Style="{StaticResource PrimaryButtonStyle}"
                                             Visibility="{Binding ShowAddTaskButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                     <Button Content="{Binding TxtEditTask}" Command="{Binding EditTaskCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}"
@@ -488,9 +658,10 @@
                                             Visibility="{Binding ShowRedoButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                 </StackPanel>
                             </Border>
-                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="3" Padding="8,5" Background="{DynamicResource HeaderBrush}">
+                            <Border Style="{StaticResource ToolbarClusterStyle}" Margin="0">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding TxtExportGroup}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,8,0"/>
+                                    <Border Width="4" Height="22" CornerRadius="2" Background="{DynamicResource TodayAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding TxtExportGroup}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="11" Margin="0,0,8,0"/>
                                     <Button Content="{Binding TxtHoliday}" Command="{Binding AddHolidayCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}" ToolTip="{Binding TxtHolidayTooltip}"
                                             Visibility="{Binding ShowHolidayButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                     <Button Content="{Binding TxtCompanyVacation}" Command="{Binding AddCompanyVacationCommand}" Margin="2" Style="{StaticResource SecondaryButtonStyle}" ToolTip="{Binding TxtCompanyVacationTooltip}"
@@ -518,37 +689,61 @@
                     </ScrollViewer>
                 </Border>
 
-                <TextBlock Grid.Row="3" Text="{Binding TxtReadOnlyBanner}" Foreground="#8A1C1C" FontWeight="SemiBold"
+                <TextBlock Grid.Row="3" Text="{Binding TxtReadOnlyBanner}" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold"
                            Margin="0,8,0,0" TextWrapping="Wrap"
                            Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                <Border Grid.Row="4" Margin="0,8,0,0" Padding="10,8" CornerRadius="8"
-                        Background="#D9EDF7" BorderBrush="#9BC4D8" BorderThickness="1"
+                <Border Grid.Row="4" Margin="0,8,0,0" Padding="12,9" CornerRadius="12"
+                        Background="{DynamicResource InfoBannerBackgroundBrush}" BorderBrush="{DynamicResource InfoBannerBorderBrush}" BorderThickness="1"
                         Visibility="{Binding HasInfoBanner, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <TextBlock Text="{Binding InfoBanner}" TextWrapping="Wrap" Foreground="#1A4A63" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding InfoBanner}" TextWrapping="Wrap" Foreground="{DynamicResource InfoBannerForegroundBrush}" FontWeight="SemiBold"/>
                 </Border>
 
-                <Expander Grid.Row="2"
-                          Header="{Binding TxtFilter}"
-                          Visibility="{Binding ShowFilterBar, Converter={StaticResource BoolToVisibilityConverter}}"
-                          IsExpanded="{Binding IsFilterPanelExpanded}"
-                          Margin="0,10,0,0"
-                          Background="{DynamicResource SurfaceBrush}"
-                          BorderBrush="{DynamicResource BorderBrush}"
-                          BorderThickness="1">
-                    <Grid Margin="10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Margin="0,0,8,0" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding TxtFilterTextTooltip}"/>
-                        <ComboBox Grid.Column="1" Margin="0,0,8,0" ItemsSource="{Binding FilterEmployeeOptions}" SelectedItem="{Binding FilterEmployee}" DisplayMemberPath="DisplayName"/>
-                        <ComboBox Grid.Column="2" Margin="0,0,8,0" ItemsSource="{Binding FilterTaskTypeOptions}" SelectedItem="{Binding FilterTaskType}"/>
-                        <Button Grid.Column="3" Content="{Binding TxtFilterReset}" Command="{Binding ClearFiltersCommand}" Style="{StaticResource SecondaryButtonStyle}"/>
-                    </Grid>
-                </Expander>
+                <Border Grid.Row="2"
+                        Visibility="{Binding ShowFilterBar, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Background="{DynamicResource DockBrush}"
+                        CornerRadius="18"
+                        Padding="12,8"
+                        Margin="0,12,0,0">
+                    <StackPanel>
+                        <ToggleButton Style="{StaticResource FilterPullStyle}"
+                                      IsChecked="{Binding IsFilterPanelExpanded}"
+                                      ToolTip="{Binding TxtFilterToggle}">
+                            <TextBlock FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}">
+                                <Run Text="{Binding TxtFilter, Mode=OneWay}"/>
+                                <Run Text="  ·  " Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <Run Text="{Binding TxtFilterToggle, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </TextBlock>
+                        </ToggleButton>
+                        <Grid Margin="0,10,0,2"
+                              Visibility="{Binding IsFilterPanelExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding TxtSearch}" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="4,0,0,4"/>
+                                <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding TxtFilterTextTooltip}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding TxtFilterPerson}" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="4,0,0,4"/>
+                                <ComboBox ItemsSource="{Binding FilterEmployeeOptions}" SelectedItem="{Binding FilterEmployee}" DisplayMemberPath="DisplayName"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding TxtFilterKind}" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="4,0,0,4"/>
+                                <ComboBox ItemsSource="{Binding FilterTaskTypeOptions}" SelectedItem="{Binding FilterTaskType}"/>
+                            </StackPanel>
+                            <Button Grid.Column="3" Content="{Binding TxtFilterReset}" Command="{Binding ClearFiltersCommand}"
+                                    Style="{StaticResource QuietButtonStyle}" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
             </Grid>
+            </DockPanel>
         </Border>
         
         <!-- Zeile 1: Vorlagen (links, resizable) + Plan (rechts) -->
@@ -560,10 +755,10 @@
             </Grid.ColumnDefinitions>
             
             <!-- Standard-Aufgaben (Drag auf Plan, Breite per Splitter änderbar) -->
-            <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" 
-                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,2,0" Padding="10">
+            <Border Grid.Column="0" Background="{DynamicResource DockBrush}" CornerRadius="18" 
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,2,0" Padding="12">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="Black"/>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="1" Opacity="0.07" Color="#1B1712"/>
                 </Border.Effect>
                 <Grid>
                     <Grid.RowDefinitions>
@@ -572,38 +767,39 @@
                         <RowDefinition Height="*" MinHeight="80"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <WrapPanel Grid.Row="0" Margin="0,0,0,8">
-                        <Button Content="{Binding TxtStandardTasks}" Command="{Binding ShowStandardTemplateListCommand}"
-                                Margin="0,0,6,4" Padding="8,6" FontSize="12" MinWidth="0">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding ShowPendingTemplates}" Value="False">
-                                            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                            <Setter Property="Foreground" Value="White"/>
-                                            <Setter Property="BorderThickness" Value="0"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Button Content="{Binding TxtPendingTasks}" Command="{Binding ShowPendingTemplateListCommand}"
-                                Margin="0,0,0,4" Padding="8,6" FontSize="12" MinWidth="0">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding ShowPendingTemplates}" Value="True">
-                                            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
-                                            <Setter Property="Foreground" Value="White"/>
-                                            <Setter Property="BorderThickness" Value="0"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                    </WrapPanel>
+                    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="18"
+                            Padding="3" Margin="0,0,0,10">
+                        <UniformGrid Columns="2">
+                            <Button Content="{Binding TxtStandardTasks}" Command="{Binding ShowStandardTemplateListCommand}"
+                                    Margin="0" Padding="8,7" FontSize="12" MinWidth="0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SegmentedButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShowPendingTemplates}" Value="False">
+                                                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="{Binding TxtPendingTasks}" Command="{Binding ShowPendingTemplateListCommand}"
+                                    Margin="0" Padding="8,7" FontSize="12" MinWidth="0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SegmentedButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShowPendingTemplates}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </UniformGrid>
+                    </Border>
                     <TextBlock Grid.Row="1" Text="{Binding TxtTemplateHint}" 
-                               Foreground="{DynamicResource TextPrimaryBrush}" Opacity="0.9" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10" LineHeight="16"/>
                     <ListBox Grid.Row="2" x:Name="DefaultTasksList" ItemsSource="{Binding DefaultTasks}" 
                              SelectionMode="Extended"
                              SelectionChanged="DefaultTasksList_SelectionChanged"
@@ -668,7 +864,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Border Background="{Binding Color, Converter={StaticResource TaskColorConverter}}" 
-                                        CornerRadius="6" Padding="4,4,8,4" Margin="0" Cursor="Hand"
+                                        CornerRadius="10" Padding="4,6,8,6" Margin="0,0,0,2" Cursor="Hand"
                                         PreviewMouseLeftButtonDown="TemplateItem_PreviewMouseLeftButtonDown"
                                         MouseMove="TemplateItem_MouseMove"
                                         PreviewMouseLeftButtonUp="TemplateItem_PreviewMouseLeftButtonUp"
@@ -724,19 +920,19 @@
             </Border>
             
             <GridSplitter x:Name="TemplatePanelSplitter" Grid.Column="1"
-                          Width="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Width="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                           ResizeBehavior="PreviousAndNext" ResizeDirection="Columns"
-                          Background="{DynamicResource PrimaryBrush}" Opacity="0.55"
+                          Background="{DynamicResource BorderBrush}" Opacity="0.9"
                           Cursor="SizeWE" ShowsPreview="False"
                           ToolTip="{Binding TxtTemplatePanelResizeTooltip}"
                           DragCompleted="TemplatePanelSplitter_DragCompleted"/>
             
             <!-- Wochenplan-Tabelle in Karte -->
-            <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" 
+            <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" CornerRadius="18" 
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                    Padding="0">
+                    Padding="0" ClipToBounds="True">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="Black"/>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="1" Opacity="0.07" Color="#1B1712"/>
                 </Border.Effect>
                 <Grid>
                     <Grid.RowDefinitions>

@@ -211,7 +211,15 @@ public partial class MainViewModel : ObservableObject
         : Tr("Lokal", "Local", "Local", "Locale");
     public string TxtLanguage => Tr("Sprache", "Language", "Langue", "Lingua");
     public string TxtFilter => Tr("Filter", "Filter", "Filtre", "Filtro");
-    public string TxtFilterReset => Tr("Filter zurücksetzen", "Reset filter", "Réinitialiser le filtre", "Reimposta filtro");
+    public string TxtFilterReset => Tr("Leeren", "Clear", "Vider", "Svuota");
+    public string TxtFilterPerson => Tr("Person", "Person", "Personne", "Persona");
+    public string TxtFilterKind => Tr("Art", "Type", "Type", "Tipo");
+    public string TxtBrand => "Meisterfenster";
+    public string TxtCabinetTools => Tr("Knöpfe", "Buttons", "Boutons", "Pulsanti");
+    public string TxtCabinetShop => Tr("Betrieb", "Workshop", "Atelier", "Officina");
+    public string TxtFilterToggle => IsFilterPanelExpanded
+        ? Tr("Filter einklappen", "Collapse filter", "Réduire le filtre", "Comprimi filtro")
+        : Tr("Filter ausklappen", "Expand filter", "Ouvrir le filtre", "Espandi filtro");
     public string TxtEmployeesGroup => Tr("Mitarbeiter", "Employees", "Employés", "Dipendenti");
     public string TxtEmployeeColumn => Tr("Mitarbeiter", "Employee", "Employé", "Dipendente");
     public string TxtEmployeeReorderHint => Tr("≡ zum Verschieben", "≡ drag to reorder", "≡ glisser pour déplacer", "≡ trascina per riordinare");
@@ -2735,6 +2743,11 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TxtLanguage));
         OnPropertyChanged(nameof(TxtFilter));
         OnPropertyChanged(nameof(TxtFilterReset));
+        OnPropertyChanged(nameof(TxtFilterPerson));
+        OnPropertyChanged(nameof(TxtFilterKind));
+        OnPropertyChanged(nameof(TxtFilterToggle));
+        OnPropertyChanged(nameof(TxtCabinetTools));
+        OnPropertyChanged(nameof(TxtCabinetShop));
         OnPropertyChanged(nameof(TxtEmployeesGroup));
         OnPropertyChanged(nameof(TxtEmployeeColumn));
         OnPropertyChanged(nameof(TxtEmployeeReorderHint));
@@ -2871,6 +2884,8 @@ public partial class MainViewModel : ObservableObject
             ApplyLanguage("de-CH");
         }
     }
+
+    partial void OnIsFilterPanelExpandedChanged(bool value) => OnPropertyChanged(nameof(TxtFilterToggle));
 
     private void OnLayoutPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

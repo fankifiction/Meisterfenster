@@ -4,6 +4,12 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.2.0
+
+- Design «Ziegel & Salbei»: Fensterkreuz-Menü, Atelier-Schublade, Filter als Studio-Leiste
+- Ticket-Buttons, Salbei-Vorlagenleiste, Ziegel-Fensterrahmen
+- Tag/Woche/Monat als Segment-Schalter, Aufgabenkarten mit Farbstreifen
+
 ## Neu in 2.1.1
 
 - Wochenansicht zeigt Sa/So standardmässig (im Hamburger abschaltbar)
