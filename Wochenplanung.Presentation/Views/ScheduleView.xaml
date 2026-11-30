@@ -158,20 +158,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Rectangle Grid.RowSpan="2" IsHitTestVisible="False" Opacity="0.045" Panel.ZIndex="20">
-            <Rectangle.Fill>
-                <DrawingBrush Viewport="0,0,11,11" ViewportUnits="Absolute" TileMode="Tile">
-                    <DrawingBrush.Drawing>
-                        <GeometryDrawing Brush="#1E1814">
-                            <GeometryDrawing.Geometry>
-                                <EllipseGeometry Center="1.2,1.4" RadiusX="0.55" RadiusY="0.55"/>
-                            </GeometryDrawing.Geometry>
-                        </GeometryDrawing>
-                    </DrawingBrush.Drawing>
-                </DrawingBrush>
-            </Rectangle.Fill>
-        </Rectangle>
-        
         <!-- Header-Karte: responsive – Titel hat immer Platz, Buttons scrollen bei wenig Platz -->
         <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" 
                 Padding="0" Margin="0,0,0,10"
@@ -220,40 +206,50 @@
                     </StackPanel>
                     
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <DockPanel Margin="0,0,0,1">
-                        <TextBlock x:Name="WorkshopClock" DockPanel.Dock="Right" FontSize="11"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="12,0,0,0"
-                                   VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding TxtBrand}" FontSize="11" FontWeight="Bold"
-                                   Foreground="{DynamicResource PrimaryBrush}"/>
+                    <DockPanel Margin="0,0,0,2" LastChildFill="True">
+                        <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20"
+                                Background="{DynamicResource PrimaryBrush}" Margin="0,0,10,0"
+                                ToolTip="{Binding WeekHeaderText}" VerticalAlignment="Center">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding TxtCalendarWeekShort}" FontSize="8" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource OnPrimaryBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding CurrentWeek.WeekNumber}" FontSize="15" FontWeight="Bold"
+                                           Foreground="{DynamicResource OnPrimaryBrush}" HorizontalAlignment="Center"
+                                           Margin="0,-2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TxtBrand}" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryBrush}"/>
+                            <TextBlock HorizontalAlignment="Left" TextAlignment="Left"
+                                       FontSize="{StaticResource FontSizeHeader}" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                       Foreground="{DynamicResource TextPrimaryBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding WeekHeaderText}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentViewMode}" Value="Day">
+                                                <Setter Property="Text">
+                                                    <Setter.Value>
+                                                        <Binding Path="SelectedDate" StringFormat="{}{0:dddd, dd.MM.yyyy}"/>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding CurrentViewMode}" Value="Month">
+                                                <Setter Property="Text">
+                                                    <Setter.Value>
+                                                        <Binding Path="CurrentMonthStart" StringFormat="{}{0:MMMM yyyy}"/>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
                     </DockPanel>
-                    <TextBlock HorizontalAlignment="Left" TextAlignment="Left"
-                               FontSize="{StaticResource FontSizeHeader}" FontWeight="SemiBold"
-                               TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
-                               Foreground="{DynamicResource TextPrimaryBrush}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Text" Value="{Binding WeekHeaderText}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CurrentViewMode}" Value="Day">
-                                        <Setter Property="Text">
-                                            <Setter.Value>
-                                                <Binding Path="SelectedDate" StringFormat="{}{0:dddd, dd.MM.yyyy}"/>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding CurrentViewMode}" Value="Month">
-                                        <Setter Property="Text">
-                                            <Setter.Value>
-                                                <Binding Path="CurrentMonthStart" StringFormat="{}{0:MMMM yyyy}"/>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <StackPanel x:Name="DayLoadStrip" Orientation="Horizontal" Margin="0,6,0,0"/>
+                    <StackPanel x:Name="ColorSwatchStrip" Orientation="Horizontal" Margin="0,6,0,0"/>
                     </StackPanel>
                     
                     <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Disabled" 
@@ -901,35 +897,20 @@
                                                 Padding="4,0" MinWidth="22" Cursor="Hand"
                                                 VerticalAlignment="Top"
                                                 Click="FavoriteToggleButton_Click">
-                                            <Grid Width="12" Height="16">
-                                                <Ellipse Width="10" Height="10" VerticalAlignment="Top" HorizontalAlignment="Center"
-                                                         Stroke="{DynamicResource TaskChipTextBrush}" StrokeThickness="1.2" Fill="Transparent">
-                                                    <Ellipse.Style>
-                                                        <Style TargetType="Ellipse">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                                                                    <Setter Property="Fill" Value="#C45C32"/>
-                                                                    <Setter Property="Stroke" Value="#C45C32"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Ellipse.Style>
-                                                </Ellipse>
-                                                <Path Data="M6,10 L6,16" Stroke="#C45C32" StrokeThickness="1.4"
-                                                      Stretch="Fill" Width="2" Height="6" VerticalAlignment="Bottom"
-                                                      HorizontalAlignment="Center">
-                                                    <Path.Style>
-                                                        <Style TargetType="Path">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Path.Style>
-                                                </Path>
-                                            </Grid>
+                                            <TextBlock FontSize="13" Foreground="{DynamicResource TaskChipTextBrush}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="☆"/>
+                                                        <Setter Property="Opacity" Value="0.55"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                                <Setter Property="Text" Value="★"/>
+                                                                <Setter Property="Opacity" Value="1"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </Button>
                                         <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="12"
                                                    Foreground="{DynamicResource TaskChipTextBrush}" FontWeight="SemiBold"

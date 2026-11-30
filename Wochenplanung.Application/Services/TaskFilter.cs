@@ -8,13 +8,16 @@ public static class TaskFilter
         IEnumerable<WorkTask> tasks,
         Employee? employee,
         TaskType? taskType,
-        string? text)
+        string? text,
+        TaskColor? color = null)
     {
         IEnumerable<WorkTask> list = tasks;
         if (employee != null)
             list = list.Where(t => t.EmployeeId == employee.Id);
         if (taskType.HasValue)
             list = list.Where(t => t.Type == taskType.Value);
+        if (color.HasValue)
+            list = list.Where(t => t.Color == color.Value);
         if (!string.IsNullOrWhiteSpace(text))
         {
             var query = text.Trim();

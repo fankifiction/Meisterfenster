@@ -7,7 +7,7 @@ namespace Wochenplanung.Application.Tests;
 
 public sealed class TaskFilterTests
 {
-    private static WorkTask Task(string description, int employeeId = 1, TaskType type = TaskType.Work, string? location = null, string? project = null, string? notes = null) =>
+    private static WorkTask Task(string description, int employeeId = 1, TaskType type = TaskType.Work, string? location = null, string? project = null, string? notes = null, TaskColor color = TaskColor.Orange) =>
         new()
         {
             EmployeeId = employeeId,
@@ -16,6 +16,7 @@ public sealed class TaskFilterTests
             Project = project,
             Notes = notes,
             Type = type,
+            Color = color,
             StartDate = new DateTime(2026, 7, 6)
         };
 
@@ -45,6 +46,19 @@ public sealed class TaskFilterTests
         var tasks = new[] { Task("A"), Task("B") };
         var filtered = TaskFilter.Apply(tasks, null, null, null);
         Assert.Equal(2, filtered.Count);
+    }
+
+    [Fact]
+    public void Apply_FiltersByColor()
+    {
+        var tasks = new[]
+        {
+            Task("Grün", color: TaskColor.Green),
+            Task("Rot", color: TaskColor.Red)
+        };
+        var filtered = TaskFilter.Apply(tasks, null, null, null, TaskColor.Green);
+        Assert.Single(filtered);
+        Assert.Equal("Grün", filtered[0].Description);
     }
 }
 

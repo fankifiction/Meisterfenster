@@ -67,6 +67,10 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(FilteredTasks))]
     private TaskType? _filterTaskType;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FilteredTasks))]
+    private TaskColor? _filterTaskColor;
+
     /// <summary>Für Filter-ComboBox: (Alle) + alle Mitarbeiter.</summary>
     public IEnumerable<Employee?> FilterEmployeeOptions => Enumerable.Repeat<Employee?>(null, 1).Concat(Employees);
 
@@ -75,7 +79,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>Tasks nach Filter (Suche, Mitarbeiter, Aufgabentyp) gefiltert.</summary>
         public List<WorkTask> FilteredTasks =>
-        TaskFilter.Apply(Tasks, FilterEmployee, FilterTaskType, FilterText).ToList();
+        TaskFilter.Apply(Tasks, FilterEmployee, FilterTaskType, FilterText, FilterTaskColor).ToList();
 
     [ObservableProperty]
     private Employee? _selectedEmployee;
@@ -214,6 +218,11 @@ public partial class MainViewModel : ObservableObject
     public string TxtFilterReset => Tr("Leeren", "Clear", "Vider", "Svuota");
     public string TxtFilterPerson => Tr("Person", "Person", "Personne", "Persona");
     public string TxtFilterKind => Tr("Art", "Type", "Type", "Tipo");
+    public string TxtColorSwatchHint => Tr(
+        "Farbe antippen: nur diese Aufgaben. Nochmals antippen: alle Farben.",
+        "Tap a colour to show only those tasks. Tap again for all colours.",
+        "Toucher une couleur : uniquement ces tâches. Toucher à nouveau : toutes.",
+        "Tocca un colore: solo queste attività. Di nuovo: tutti i colori.");
     public string TxtBrand => "Meisterfenster";
     public string TxtCabinetTools => Tr("Knöpfe", "Buttons", "Boutons", "Pulsanti");
     public string TxtCabinetShop => Tr("Betrieb", "Workshop", "Atelier", "Officina");
@@ -694,6 +703,7 @@ public partial class MainViewModel : ObservableObject
         FilterText = string.Empty;
         FilterEmployee = null;
         FilterTaskType = null;
+        FilterTaskColor = null;
     }
 
     [RelayCommand]
@@ -2745,6 +2755,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(TxtFilterReset));
         OnPropertyChanged(nameof(TxtFilterPerson));
         OnPropertyChanged(nameof(TxtFilterKind));
+        OnPropertyChanged(nameof(TxtColorSwatchHint));
         OnPropertyChanged(nameof(TxtFilterToggle));
         OnPropertyChanged(nameof(TxtCabinetTools));
         OnPropertyChanged(nameof(TxtCabinetShop));

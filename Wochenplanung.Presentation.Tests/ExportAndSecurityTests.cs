@@ -20,30 +20,6 @@ public sealed class ExportRangeCalculatorTests
     }
 }
 
-public sealed class DayLoadMeterTests
-{
-    [Fact]
-    public void Fill_ScalesWithTaskCount()
-    {
-        Assert.Equal(0, DayLoadMeter.Fill(0));
-        Assert.Equal(0.4, DayLoadMeter.Fill(2), 3);
-        Assert.Equal(1, DayLoadMeter.Fill(9));
-    }
-
-    [Fact]
-    public void CountTasksOnDay_IncludesSpanningTasks()
-    {
-        var day = new DateTime(2026, 7, 8);
-        var tasks = new[]
-        {
-            new Wochenplanung.Domain.Entities.WorkTask { StartDate = day, EndDate = day },
-            new Wochenplanung.Domain.Entities.WorkTask { StartDate = day.AddDays(-1), EndDate = day.AddDays(1) },
-            new Wochenplanung.Domain.Entities.WorkTask { StartDate = day.AddDays(2), EndDate = day.AddDays(2) }
-        };
-        Assert.Equal(2, DayLoadMeter.CountTasksOnDay(tasks, day));
-    }
-}
-
 public sealed class ScheduleColumnLayoutTests
 {
     [Fact]
