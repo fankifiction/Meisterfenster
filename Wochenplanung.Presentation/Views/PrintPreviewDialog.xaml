@@ -6,8 +6,9 @@
         Height="740" Width="1180"
         MinHeight="520" MinWidth="900"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource BackgroundBrush}">
-    <Grid Margin="16">
+        Background="{DynamicResource FrameBrush}">
+    <ContentControl Style="{StaticResource DialogSashStyle}">
+    <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="280"/>
             <ColumnDefinition Width="*"/>
@@ -69,4 +70,5 @@
                     Style="{StaticResource PrimaryButtonStyle}" Padding="12,10" Click="PrintButton_Click"/>
         </StackPanel>
     </Grid>
+    </ContentControl>
 </Window>

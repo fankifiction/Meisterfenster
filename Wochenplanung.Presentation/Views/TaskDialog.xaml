@@ -9,12 +9,8 @@
              xmlns:views="clr-namespace:Wochenplanung.Presentation.Views"
         mc:Ignorable="d"
         Title="{x:Static loc:UiText.TaskDialogTitle}" Height="680" Width="520" WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{DynamicResource BackgroundBrush}">
-    <Border Margin="20" Padding="24" Background="{DynamicResource SurfaceBrush}"
-            CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.1" Color="Black"/>
-        </Border.Effect>
+        Background="{DynamicResource FrameBrush}">
+    <ContentControl Style="{StaticResource DialogSashStyle}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Grid MinWidth="400">
                 <Grid.RowDefinitions>
@@ -150,5 +146,5 @@
                 </StackPanel>
             </Grid>
         </ScrollViewer>
-    </Border>
+    </ContentControl>
 </Window>

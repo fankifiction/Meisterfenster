@@ -153,7 +153,7 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Grid Margin="10" MinWidth="400">
+    <Grid Margin="8" MinWidth="400">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -399,12 +399,11 @@
                        IsOpen="{Binding IsOptionsPanelOpen, Mode=TwoWay}"
                        AllowsTransparency="True"
                        PopupAnimation="Fade">
-                    <Border Width="560" Height="420"
-                            Background="{DynamicResource SurfaceBrush}"
-                            BorderBrush="{DynamicResource BorderBrush}"
-                            BorderThickness="1"
+                    <Border Width="572" Height="436"
+                            Background="{DynamicResource FrameBrush}"
+                            BorderThickness="0"
                             CornerRadius="8,24,24,24"
-                            Padding="0">
+                            Padding="6,0,6,12">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.22" Color="#1E1814"/>
                         </Border.Effect>
@@ -954,7 +953,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <Grid x:Name="HeaderHost" Grid.Row="0" ClipToBounds="True" Background="{DynamicResource HeaderBrush}">
+                    <Grid x:Name="HeaderHost" Grid.Row="0" ClipToBounds="True" Background="{DynamicResource FrameBrush}">
                         <Grid x:Name="HeaderGrid" HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="150"/>

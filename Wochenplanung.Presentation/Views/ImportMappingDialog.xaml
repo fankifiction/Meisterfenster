@@ -5,9 +5,8 @@
         Title="{x:Static loc:UiText.ImportMappingDialogTitle}"
         Height="420" Width="520" MinHeight="380" MinWidth="500"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
-        Background="{DynamicResource BackgroundBrush}">
-    <Border Margin="16" Padding="20" Background="{DynamicResource SurfaceBrush}"
-            CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+        Background="{DynamicResource FrameBrush}">
+    <ContentControl Style="{StaticResource DialogSashStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -38,5 +37,5 @@
                 <Button Content="{x:Static loc:UiText.ActionStartImport}" IsDefault="True" Width="130" Click="OkButton_Click" Style="{StaticResource PrimaryButtonStyle}"/>
             </StackPanel>
         </Grid>
-    </Border>
+    </ContentControl>
 </Window>

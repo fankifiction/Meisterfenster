@@ -4,6 +4,11 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.3.0
+
+- Die ganze App als Fensterwand: Schieferrahmen, Glasflächen, Ziegel-Falz und Sohlbank
+- Dialoge teilen denselben Fensterrahmen wie der Plan
+
 ## Neu in 2.2.2
 
 - Tage als Hängeregister; KW als Ziegelsiegel; Farbkasten filtert die sichtbaren Farben

@@ -9,7 +9,7 @@
         WindowStartupLocation="CenterScreen"
         Icon="Resources/app_icon.png"
         FontFamily="{StaticResource AppFontFamily}"
-        Background="{DynamicResource CanvasBrush}">
+        Background="{DynamicResource FrameBrush}">
     <Window.InputBindings>
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding AddTaskCommand}"/>
         <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding AddEmployeeCommand}"/>
@@ -21,7 +21,16 @@
         <KeyBinding Key="Delete" Command="{Binding DeleteTaskCommand}"/>
         <KeyBinding Key="Back" Command="{Binding DeleteTaskCommand}"/>
     </Window.InputBindings>
-    <Grid>
-        <views:ScheduleView DataContext="{Binding}" />
-    </Grid>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Height="18" Background="{DynamicResource FrameBrush}">
+            <Border Width="96" Height="3" CornerRadius="1.5" Background="{DynamicResource PrimaryBrush}"
+                    Opacity="0.55" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+        </Border>
+        <Border DockPanel.Dock="Left" Width="10" Background="{DynamicResource FrameBrush}"/>
+        <Border DockPanel.Dock="Right" Width="10" Background="{DynamicResource FrameBrush}"/>
+        <Border DockPanel.Dock="Top" Height="10" Background="{DynamicResource FrameBrush}"/>
+        <Border Background="{DynamicResource CanvasBrush}" CornerRadius="4">
+            <views:ScheduleView DataContext="{Binding}" />
+        </Border>
+    </DockPanel>
 </Window>

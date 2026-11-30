@@ -9,12 +9,8 @@
         Title="{x:Static loc:UiText.ExportRangeDialogTitle}"
         Height="460" Width="420" MinHeight="420" MinWidth="380"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
-        Background="{DynamicResource BackgroundBrush}">
-    <Border Margin="16" Padding="20" Background="{DynamicResource SurfaceBrush}"
-            CornerRadius="12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.1" Color="Black"/>
-        </Border.Effect>
+        Background="{DynamicResource FrameBrush}">
+    <ContentControl Style="{StaticResource DialogSashStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -49,5 +45,5 @@
                 <Button Content="{x:Static loc:UiText.ActionExport}" IsDefault="True" Width="100" Click="OkButton_Click" Style="{StaticResource PrimaryButtonStyle}" Padding="12,10"/>
             </StackPanel>
         </Grid>
-    </Border>
+    </ContentControl>
 </Window>

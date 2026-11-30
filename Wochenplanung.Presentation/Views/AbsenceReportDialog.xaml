@@ -5,8 +5,8 @@
         xmlns:views="clr-namespace:Wochenplanung.Presentation.Views"
         Title="{x:Static loc:UiText.AbsenceDialogTitle}" Height="540" Width="680" MinHeight="420" MinWidth="560"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource BackgroundBrush}">
-    <Border Margin="16" Padding="16" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+        Background="{DynamicResource FrameBrush}">
+    <ContentControl Style="{StaticResource DialogSashStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -53,5 +53,5 @@
                 <Button Content="{x:Static loc:UiText.DialogClose}" IsCancel="True" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}"/>
             </Grid>
         </Grid>
-    </Border>
+    </ContentControl>
 </Window>

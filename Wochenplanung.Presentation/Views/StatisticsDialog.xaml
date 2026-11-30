@@ -4,8 +4,8 @@
         xmlns:loc="clr-namespace:Wochenplanung.Presentation.Localization"
         xmlns:views="clr-namespace:Wochenplanung.Presentation.Views"
         Title="{x:Static loc:UiText.StatisticsDialogTitle}" Height="460" Width="560" WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource BackgroundBrush}">
-    <Border Margin="16" Padding="16" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+        Background="{DynamicResource FrameBrush}">
+    <ContentControl Style="{StaticResource DialogSashStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -34,5 +34,5 @@
             </DataGrid>
             <Button Grid.Row="4" Content="{x:Static loc:UiText.DialogClose}" IsCancel="True" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}"/>
         </Grid>
-    </Border>
+    </ContentControl>
 </Window>

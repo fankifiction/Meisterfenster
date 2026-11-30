@@ -2058,7 +2058,7 @@ public partial class ScheduleView : UserControl
         var isWeekend = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
         var compact = _lastDayCount >= 14;
 
-        header.Background = ThemeBrush("DockBrush", headerBg);
+        header.Background = ThemeBrush("FrameBrush", headerBg);
         header.BorderBrush = Brushes.Transparent;
         header.BorderThickness = new Thickness(0);
         header.Padding = new Thickness(0);

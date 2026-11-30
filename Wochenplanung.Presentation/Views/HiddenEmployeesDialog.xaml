@@ -6,11 +6,12 @@
         Title="{x:Static loc:UiText.HiddenEmployeesTitle}"
         Height="460" Width="480" WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
         MinHeight="360" MinWidth="400"
-        Background="{DynamicResource BackgroundBrush}">
+        Background="{DynamicResource FrameBrush}">
     <Window.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
     </Window.Resources>
-    <DockPanel Margin="16">
+    <ContentControl Style="{StaticResource DialogSashStyle}">
+    <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:UiText.HiddenEmployeesHint}"
                    TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12"/>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
@@ -40,4 +41,5 @@
             </ListBox.ItemTemplate>
         </ListBox>
     </DockPanel>
+    </ContentControl>
 </Window>

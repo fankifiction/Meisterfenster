@@ -1,33 +1,34 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Ziegel & Salbei – Dunkel -->
+    <!-- Glas & Ziegel – Dunkel: Nachtschaufenster -->
     <Color x:Key="PrimaryColor">#E07A4C</Color>
     <Color x:Key="PrimaryHoverColor">#EE8B5D</Color>
     <Color x:Key="OnPrimaryColor">#1A1410</Color>
-    <Color x:Key="BackgroundColor">#151210</Color>
-    <Color x:Key="CanvasColor">#100E0C</Color>
-    <Color x:Key="SurfaceColor">#221C18</Color>
-    <Color x:Key="HeaderColor">#2A231E</Color>
-    <Color x:Key="TextPrimaryColor">#F4EDE4</Color>
-    <Color x:Key="TextSecondaryColor">#B8A898</Color>
-    <Color x:Key="BorderColor">#3E342C</Color>
+    <Color x:Key="BackgroundColor">#10181B</Color>
+    <Color x:Key="CanvasColor">#0C1214</Color>
+    <Color x:Key="SurfaceColor">#1A2428</Color>
+    <Color x:Key="HeaderColor">#223033</Color>
+    <Color x:Key="TextPrimaryColor">#E8F0F2</Color>
+    <Color x:Key="TextSecondaryColor">#9AADB4</Color>
+    <Color x:Key="BorderColor">#2C3C42</Color>
     <Color x:Key="AccentLightColor">#4A3228</Color>
-    <Color x:Key="BandAColor">#221C18</Color>
-    <Color x:Key="BandBColor">#2A231C</Color>
-    <Color x:Key="NameBandAColor">#322922</Color>
-    <Color x:Key="NameBandBColor">#3A2F26</Color>
+    <Color x:Key="BandAColor">#1A2428</Color>
+    <Color x:Key="BandBColor">#1F2C30</Color>
+    <Color x:Key="NameBandAColor">#243238</Color>
+    <Color x:Key="NameBandBColor">#2A3A40</Color>
     <Color x:Key="AccentStripeAColor">#E07A4C</Color>
     <Color x:Key="AccentStripeBColor">#7A9484</Color>
-    <Color x:Key="EmployeeOutlineColor">#4A3E34</Color>
-    <Color x:Key="TaskChipTextColor">#1E1814</Color>
+    <Color x:Key="EmployeeOutlineColor">#3A4C52</Color>
+    <Color x:Key="TaskChipTextColor">#1A2428</Color>
     <Color x:Key="TodayBackgroundColor">#4A2A22</Color>
     <Color x:Key="TodayAccentColor">#E08A70</Color>
     <Color x:Key="DangerColor">#E08A70</Color>
     <Color x:Key="InfoBannerBackgroundColor">#243028</Color>
     <Color x:Key="InfoBannerForegroundColor">#D5DDD0</Color>
     <Color x:Key="InfoBannerBorderColor">#3D5246</Color>
-    <Color x:Key="ToolbarClusterColor">#2A231E</Color>
-    <Color x:Key="DockColor">#1E2822</Color>
+    <Color x:Key="ToolbarClusterColor">#223033</Color>
+    <Color x:Key="DockColor">#1A2822</Color>
+    <Color x:Key="FrameColor">#0F181C</Color>
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
     <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource PrimaryHoverColor}"/>
@@ -56,4 +57,5 @@
     <SolidColorBrush x:Key="InfoBannerBorderBrush" Color="{StaticResource InfoBannerBorderColor}"/>
     <SolidColorBrush x:Key="ToolbarClusterBrush" Color="{StaticResource ToolbarClusterColor}"/>
     <SolidColorBrush x:Key="DockBrush" Color="{StaticResource DockColor}"/>
+    <SolidColorBrush x:Key="FrameBrush" Color="{StaticResource FrameColor}"/>
 </ResourceDictionary>
