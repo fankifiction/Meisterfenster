@@ -1,6 +1,8 @@
 # Meisterfenster 2
 
-Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Büro-Linie 1.4.x bleibt unangetastet (`fankifiction/Wochenplanung`). Dieses Repo installiert nach `Programme\Meisterfenster2` und speichert lokale Daten unter `%LOCALAPPDATA%\Meisterfenster`.
+Entwicklungslinie 2.x. GitHub: `fankifiction/Meisterfenster-2`. Lokal: `C:\Users\fanki\Projects\Meisterfenster-2`.
+
+Die Büro-Linie 1.4.7 bleibt ein eigenes Projekt (`fankifiction/Meisterfenster-Buero-1.4.7`, Ordner `Meisterfenster-Buero-1.4.7`). Dieses Repo installiert nach `Programme\Meisterfenster2` und speichert lokale Daten unter `%LOCALAPPDATA%\Meisterfenster`.
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 

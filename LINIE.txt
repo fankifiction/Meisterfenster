@@ -1,0 +1,13 @@
+Meisterfenster 2 — Entwicklung
+==============================
+
+Lokal:   C:\Users\fanki\Projects\Meisterfenster-2
+GitHub:  https://github.com/fankifiction/Meisterfenster-2
+
+Das ist die neue Linie (WLAN-Plan, Fensterwand, Version 2.x).
+Daten: %LOCALAPPDATA%\Meisterfenster
+Installation: Programme\Meisterfenster2
+
+NICHT vermischen mit der Büro-Linie:
+  C:\Users\fanki\Projects\Meisterfenster-Buero-1.4.7
+  https://github.com/fankifiction/Meisterfenster-Buero-1.4.7
