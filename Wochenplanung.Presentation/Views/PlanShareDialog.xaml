@@ -14,8 +14,12 @@
             <TextBox x:Name="ExtraUrlBox" IsReadOnly="True" Margin="0,0,0,12" FontSize="12" TextWrapping="Wrap"
                      Visibility="Collapsed" MinHeight="40"/>
             <Image x:Name="QrImage" Width="180" Height="180" HorizontalAlignment="Center" Margin="0,0,0,16"/>
-            <Button Content="{x:Static loc:UiText.DialogClose}" IsDefault="True" IsCancel="True"
-                    Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" Padding="18,10"/>
+            <DockPanel LastChildFill="False">
+                <Button Content="{x:Static loc:UiText.PlanShareStop}" Click="Stop_Click"
+                        Style="{StaticResource SecondaryButtonStyle}" DockPanel.Dock="Left" Padding="18,10"/>
+                <Button Content="{x:Static loc:UiText.DialogClose}" IsDefault="True" IsCancel="True"
+                        Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Right" Padding="18,10"/>
+            </DockPanel>
         </StackPanel>
     </ContentControl>
 </Window>

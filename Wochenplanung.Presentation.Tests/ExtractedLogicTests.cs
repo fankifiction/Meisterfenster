@@ -390,7 +390,7 @@ public sealed class PlanShareAndQrTests
         Assert.Null(query.Date);
         Assert.Null(query.From);
         Assert.Null(query.To);
-        Assert.Equal(2, query.WeekCount);
+        Assert.Equal(1, query.WeekCount);
         Assert.Equal(PlanShareView.Week, query.View);
         Assert.Empty(query.PeopleIds);
         Assert.False(query.HasDateRange);
@@ -465,6 +465,101 @@ public sealed class PlanShareAndQrTests
         Assert.Contains("Monat ▶", html);
         Assert.Contains("KW 27", html);
         Assert.Contains("KW 31", html);
+        Assert.Contains("nur ansehen", html);
+        Assert.Contains("keine Änderungen möglich", html);
+    }
+
+    [Fact]
+    public void BuildHtml_WeekIncludesWeekendAndPersonCards()
+    {
+        var week = new Wochenplanung.Domain.ValueObjects.WeekInfo(new DateTime(2026, 7, 6));
+        var employees = new[]
+        {
+            new Wochenplanung.Domain.Entities.Employee { Id = 1, FirstName = "Anna", LastName = "Meier", IsActive = true, EmployeeNumber = "12" }
+        };
+        var html = PlanShareHost.BuildHtml(week, employees, Array.Empty<Wochenplanung.Domain.Entities.WorkTask>());
+        Assert.Contains("Sa 11.07.", html);
+        Assert.Contains("So 12.07.", html);
+        Assert.Contains("class=\"person\"", html);
+        Assert.Contains("data-emp=\"1\"", html);
+        Assert.DoesNotContain("<table", html);
+    }
+
+    [Fact]
+    public void BuildHtml_KeepsTasksOnCorrectEmployeeAndDay()
+    {
+        var week = new Wochenplanung.Domain.ValueObjects.WeekInfo(new DateTime(2026, 7, 6));
+        var simon = new Wochenplanung.Domain.Entities.Employee
+        {
+            Id = 11, FirstName = "Simon", LastName = "Wyss", EmployeeNumber = "1", IsActive = true
+        };
+        var jan = new Wochenplanung.Domain.Entities.Employee
+        {
+            Id = 22, FirstName = "Jan", LastName = "Ledermann", EmployeeNumber = "2", IsActive = true
+        };
+        var tasks = new[]
+        {
+            new Wochenplanung.Domain.Entities.WorkTask
+            {
+                Id = 1, EmployeeId = 11, Description = "Putzen",
+                StartDate = new DateTime(2026, 7, 9), Color = Wochenplanung.Domain.Entities.TaskColor.Orange
+            },
+            new Wochenplanung.Domain.Entities.WorkTask
+            {
+                Id = 2, EmployeeId = 11, Description = "Rep. HST Herrengasse 11, Balsthal",
+                StartDate = new DateTime(2026, 7, 9), Color = Wochenplanung.Domain.Entities.TaskColor.Red
+            },
+            new Wochenplanung.Domain.Entities.WorkTask
+            {
+                Id = 3, EmployeeId = 22, Description = "Montage Pirracchio Kestenholz",
+                StartDate = new DateTime(2026, 7, 7), EndDate = new DateTime(2026, 7, 11),
+                Color = Wochenplanung.Domain.Entities.TaskColor.Green
+            },
+            new Wochenplanung.Domain.Entities.WorkTask
+            {
+                Id = 4, EmployeeId = 22, Description = "1000 LKW Kran für Glaseinsatz",
+                StartDate = new DateTime(2026, 7, 8), Color = Wochenplanung.Domain.Entities.TaskColor.Red
+            }
+        };
+
+        var html = PlanShareHost.BuildHtml(week, new[] { simon, jan }, tasks);
+        var simonCard = ArticleFor(html, 11);
+        var janCard = ArticleFor(html, 22);
+
+        Assert.Contains("Putzen", simonCard);
+        Assert.Contains("Rep. HST Herrengasse 11, Balsthal", simonCard);
+        Assert.Contains("data-day=\"2026-07-09\"", simonCard);
+        Assert.DoesNotContain("Montage Pirracchio", simonCard);
+        Assert.DoesNotContain("1000 LKW", simonCard);
+
+        Assert.Contains("Montage Pirracchio Kestenholz", janCard);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode("1000 LKW Kran für Glaseinsatz"), janCard);
+        Assert.Contains("data-day=\"2026-07-07\"", janCard);
+        Assert.Contains("data-day=\"2026-07-08\"", janCard);
+        Assert.DoesNotContain("Putzen", janCard);
+        Assert.DoesNotContain("Rep. HST", janCard);
+
+        Assert.Contains(">1 Woche<", html);
+        Assert.Contains("n=1\">1 Woche</a>", html);
+        Assert.DoesNotContain("KW 28–", html);
+    }
+
+    private static string ArticleFor(string html, int employeeId)
+    {
+        var marker = $"data-emp=\"{employeeId}\"";
+        var start = html.IndexOf(marker, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"Karte {employeeId} fehlt.");
+        var articleStart = html.LastIndexOf("<article", start, StringComparison.Ordinal);
+        var articleEnd = html.IndexOf("</article>", start, StringComparison.Ordinal);
+        Assert.True(articleStart >= 0 && articleEnd > articleStart);
+        return html[articleStart..(articleEnd + "</article>".Length)];
+    }
+
+    [Fact]
+    public void PlanShareQuery_RejectsNonGet()
+    {
+        Assert.False(PlanShareQuery.IsGetRequest("POST / HTTP/1.1\r\n\r\n"));
+        Assert.True(PlanShareQuery.IsGetRequest("GET / HTTP/1.1\r\n\r\n"));
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <MeisterfensterVersion>2.3.0</MeisterfensterVersion>
+    <MeisterfensterVersion>2.3.1</MeisterfensterVersion>
     <MicrosoftExtensionsVersion>8.0.1</MicrosoftExtensionsVersion>
     <EntityFrameworkVersion>8.0.22</EntityFrameworkVersion>
   </PropertyGroup>

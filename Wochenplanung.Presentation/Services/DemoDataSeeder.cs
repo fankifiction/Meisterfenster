@@ -56,6 +56,7 @@ public static class DemoDataSeeder
         var wed = mon.AddDays(2);
         var thu = mon.AddDays(3);
         var fri = DemoWeekFriday;
+        var sat = mon.AddDays(5);
 
         var names = new (string First, string Last, string Role, string Number)[]
         {
@@ -102,13 +103,13 @@ public static class DemoDataSeeder
         var e = employees;
         var tasks = new List<WorkTask>
         {
-            // Zeile 1: nur Donnerstag Putzen
+            // Zeile 1 Simon: Donnerstag Putzen + Rep. HST (wie Werkstattplan)
             MakeTask(e[0].Id, "Putzen", thu, thu, TaskColor.Orange),
+            MakeTask(e[0].Id, "Rep. HST Herrengasse 11, Balsthal", thu, thu, TaskColor.Red),
 
-            // Zeile 2: Montage Pirracchio ganze Woche + rote Zusätze
-            MakeTask(e[1].Id, "Montage Pirracchio Kestenholz", mon, fri, TaskColor.Green),
+            // Zeile 2 Jan: Pirracchio Di–Sa, Kran am Mittwoch
+            MakeTask(e[1].Id, "Montage Pirracchio Kestenholz", tue, sat, TaskColor.Green),
             MakeTask(e[1].Id, "1000 LKW Kran für Glaseinsatz", wed, wed, TaskColor.Red),
-            MakeTask(e[1].Id, "Rep. HST Herrengasse 11, Balsthal", thu, thu, TaskColor.Red),
 
             // Zeile 3: Maschinenarbeit + Zusätze
             MakeTask(e[2].Id, "Masch. Arbeit S. 019+020", mon, fri, TaskColor.Orange),

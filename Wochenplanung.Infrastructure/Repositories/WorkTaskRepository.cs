@@ -185,5 +185,5 @@ public class WorkTaskRepository : IWorkTaskRepository
     private IQueryable<WorkTask> QueryOverlapping(DateTime start, DateTime end) =>
         _context.Tasks.Where(t =>
             t.StartDate <= end &&
-            (t.EndDate == null || t.EndDate >= start));
+            (t.EndDate == null ? t.StartDate >= start : t.EndDate >= start));
 }

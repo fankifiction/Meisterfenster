@@ -276,11 +276,13 @@ public static class UiText
     public static string SearchButton => Tr("Suchen", "Search", "Rechercher", "Cerca");
     public static string SearchJump => Tr("Zur Woche", "Go to week", "Aller à la semaine", "Vai alla settimana");
     public static string PlanShareTitle => Tr("Plan im WLAN", "Plan on WLAN", "Plan sur le Wi-Fi", "Piano in Wi-Fi");
+    public static string PlanShareShowQr => Tr("QR-Code zeigen", "Show QR code", "Afficher le QR", "Mostra QR");
+    public static string PlanShareStop => Tr("WLAN-Plan stoppen", "Stop WLAN plan", "Arrêter le plan Wi-Fi", "Ferma piano Wi-Fi");
     public static string PlanShareHint => Tr(
-        "Ethernet am PC ist in Ordnung. Das Handy muss im gleichen Büronetz sein (Büro-WLAN zum gleichen Router). Adresse öffnen oder QR scannen — nicht 127.0.0.1 auf dem Handy. Auf dem Handy: Ansicht Tag/Woche/Monat, Datum von/bis, Personen filtern. Die Seite aktualisiert sich alle 15 Sekunden. Windows-Firewall: Port 5088 TCP eingehend zulassen.",
-        "Ethernet on the PC is fine. The phone must be on the same office network. Open the address or scan the QR — not 127.0.0.1 on the phone. On the phone: change weeks, show 1/2/4 weeks, filter people. The page refreshes every 15 seconds. Windows Firewall: allow inbound TCP 5088.",
-        "L'Ethernet sur le PC convient. Le téléphone doit être sur le même réseau. Ouvrez l'adresse ou scannez le QR — pas 127.0.0.1. Sur le téléphone : changer de semaine, afficher 1/2/4 semaines, filtrer les personnes. Pare-feu : port 5088 TCP.",
-        "Ethernet sul PC va bene. Il telefono deve essere nella stessa rete. Apri l'indirizzo o scansiona il QR — non 127.0.0.1. Sul telefono: cambia settimana, mostra 1/2/4 settimane, filtra le persone. Firewall: porta 5088 TCP.");
+        "Ethernet am PC ist in Ordnung. Das Handy muss im gleichen Büronetz sein. Adresse öffnen oder QR scannen — nicht 127.0.0.1. Schließen lässt den Plan weiterlaufen; den QR-Code jederzeit wieder über den Button öffnen. Auf dem Handy nur ansehen: eigene Person antippen, dieselbe Woche wie am PC. Die Seite aktualisiert sich alle 15 Sekunden. Firewall: Port 5088 TCP eingehend zulassen.",
+        "Ethernet on the PC is fine. The phone must be on the same office network. Open the address or scan the QR — not 127.0.0.1. On the phone the plan is view-only: tap your name, day/week/month, optional date range. The page refreshes every 15 seconds. Firewall: allow inbound TCP 5088.",
+        "L'Ethernet sur le PC convient. Le téléphone doit être sur le même réseau. Ouvrez l'adresse ou scannez le QR — pas 127.0.0.1. Sur le téléphone : consultation uniquement, choisir sa personne, jour/semaine/mois. Pare-feu : port 5088 TCP.",
+        "Ethernet sul PC va bene. Il telefono deve essere nella stessa rete. Apri l'indirizzo o scansiona il QR — non 127.0.0.1. Sul telefono solo lettura: tocca il tuo nome, giorno/settimana/mese. Firewall: porta 5088 TCP.");
     public static string PlanShareExtraUrls => Tr(
         "Weitere Adressen dieses PCs (falls die erste nicht geht):",
         "Other addresses of this PC (if the first one fails):",

@@ -4,6 +4,13 @@ Neues GitHub-Projekt auf Basis von Wochenplanung / Meisterfenster 1.4.7. Die Bü
 
 Eine moderne WPF-Anwendung zur Verwaltung von Wochenplänen.
 
+## Neu in 2.3.1
+
+- WLAN-Plan auf dem Handy: Karten pro Person, Sa/So sichtbar, nur ansehen (keine Änderungen)
+- Dieselbe Woche und dieselben Einträge wie am PC (Person antippen = nur diese Person)
+- QR-Code jederzeit wieder öffnen, ohne den WLAN-Plan zu stoppen
+- Grosse Tasten, Personenfilter, Tag/Woche/Monat; Zeitraum eingeklappt
+
 ## Neu in 2.3.0
 
 - Die ganze App als Fensterwand: Schieferrahmen, Glasflächen, Ziegel-Falz und Sohlbank

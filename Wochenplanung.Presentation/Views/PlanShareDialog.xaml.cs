@@ -6,6 +6,8 @@ namespace Wochenplanung.Presentation.Views;
 
 public partial class PlanShareDialog : Window
 {
+    public bool StopRequested { get; private set; }
+
     public PlanShareDialog(string url, BitmapImage? qr, IReadOnlyList<string>? extraUrls = null)
     {
         InitializeComponent();
@@ -19,5 +21,11 @@ public partial class PlanShareDialog : Window
             ExtraUrlBox.Visibility = Visibility.Visible;
             ExtraUrlBox.Text = string.Join(Environment.NewLine, extraUrls);
         }
+    }
+
+    private void Stop_Click(object sender, RoutedEventArgs e)
+    {
+        StopRequested = true;
+        Close();
     }
 }

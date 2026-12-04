@@ -16,7 +16,7 @@ public sealed class PlanShareQuery
     public DateTime? Date { get; init; }
     public DateTime? From { get; init; }
     public DateTime? To { get; init; }
-    public int WeekCount { get; init; } = 2;
+    public int WeekCount { get; init; } = 1;
     public PlanShareView View { get; init; } = PlanShareView.Week;
     public IReadOnlyList<int> PeopleIds { get; init; } = Array.Empty<int>();
     public bool HasDateRange => From.HasValue && To.HasValue;
@@ -35,7 +35,7 @@ public sealed class PlanShareQuery
             date = parsed.Date;
         }
 
-        var weeks = 2;
+        var weeks = 1;
         if (map.TryGetValue("n", out var ns) && int.TryParse(ns, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n))
             weeks = Math.Clamp(n, 1, 4);
 
@@ -104,15 +104,22 @@ public sealed class PlanShareQuery
         return null;
     }
 
-    public static string ExtractTarget(string rawRequest)
+    public static bool IsGetRequest(string rawRequest)
     {
         if (string.IsNullOrWhiteSpace(rawRequest))
+            return false;
+        var firstLine = rawRequest.Split('\n')[0].Trim();
+        var parts = firstLine.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 1 && parts[0].Equals("GET", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string ExtractTarget(string rawRequest)
+    {
+        if (!IsGetRequest(rawRequest))
             return "/";
         var firstLine = rawRequest.Split('\n')[0].Trim();
         var parts = firstLine.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length >= 2 && parts[0].Equals("GET", StringComparison.OrdinalIgnoreCase))
-            return parts[1];
-        return "/";
+        return parts.Length >= 2 ? parts[1] : "/";
     }
 
     private static Dictionary<string, string> ParseQuery(string query)

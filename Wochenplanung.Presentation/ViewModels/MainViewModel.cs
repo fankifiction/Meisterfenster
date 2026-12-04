@@ -271,9 +271,7 @@ public partial class MainViewModel : ObservableObject
     public string TxtEditEmployee => Tr("Mitarbeiter bearbeiten", "Edit employee", "Modifier employé", "Modifica dipendente");
     public string TxtDeleteEmployee => Tr("Mitarbeiter ausblenden", "Hide employee", "Masquer l'employé", "Nascondi dipendente");
     public string TxtSearch => Tr("Suchen", "Search", "Rechercher", "Cerca");
-    public string TxtShareWlan => IsPlanShareRunning
-        ? Tr("WLAN-Plan stoppen", "Stop WLAN plan", "Arrêter le plan Wi-Fi", "Ferma piano Wi-Fi")
-        : Tr("Plan im WLAN", "Plan on WLAN", "Plan sur le Wi-Fi", "Piano in Wi-Fi");
+    public string TxtShareWlan => IsPlanShareRunning ? UiText.PlanShareShowQr : UiText.PlanShareTitle;
     public string TxtShowWeekend => Tr("Wochenende anzeigen (Sa/So)", "Show weekend (Sat/Sun)", "Afficher le week-end (sam/dim)", "Mostra weekend (sab/dom)");
     public string TxtShowInactiveEmployees => Tr("Ausgeblendete Mitarbeiter im Plan zeigen", "Show hidden employees in the plan", "Afficher les employés masqués dans le plan", "Mostra i dipendenti nascosti nel piano");
     public IReadOnlyList<Employee> HiddenEmployees =>
@@ -1893,47 +1891,57 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void TogglePlanShare()
     {
-        if (_planShare.IsRunning)
-        {
-            _planShare.Stop();
-            IsPlanShareRunning = false;
-            PlanShareUrl = string.Empty;
-            OnPropertyChanged(nameof(TxtShareWlan));
-            return;
-        }
-
         try
         {
-            _planShare.Start(BuildPlanShareHtmlAsync);
-            IsPlanShareRunning = true;
-            PlanShareUrl = _planShare.PublicUrl ?? string.Empty;
-            OnPropertyChanged(nameof(TxtShareWlan));
-            BitmapImage? qr = null;
-            try
+            if (!_planShare.IsRunning)
             {
-                qr = QrPng.ToBitmapImage(QrPng.FromText(PlanShareUrl));
-            }
-            catch (Exception qrEx)
-            {
-                _logger.LogWarning(qrEx, "QR-Code für WLAN-Plan konnte nicht erzeugt werden.");
+                _planShare.Start(BuildPlanShareHtmlAsync);
+                IsPlanShareRunning = true;
             }
 
-            var dialog = new PlanShareDialog(PlanShareUrl, qr, _planShare.ExtraUrls)
-            {
-                Owner = System.Windows.Application.Current.MainWindow
-            };
-            dialog.ShowDialog();
+            PlanShareUrl = _planShare.PublicUrl ?? string.Empty;
+            OnPropertyChanged(nameof(TxtShareWlan));
+            ShowPlanShareQrDialog();
         }
         catch (Exception ex)
         {
-            _planShare.Stop();
-            IsPlanShareRunning = false;
+            StopPlanShare();
             MessageBox.Show(
                 $"{Tr("WLAN-Ansicht konnte nicht gestartet werden", "Could not start the WLAN view", "Impossible de démarrer la vue Wi-Fi", "Impossibile avviare la vista Wi-Fi")}:\n{ex.Message}",
-                TxtShareWlan,
+                UiText.PlanShareTitle,
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+    }
+
+    private void ShowPlanShareQrDialog()
+    {
+        BitmapImage? qr = null;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(PlanShareUrl))
+                qr = QrPng.ToBitmapImage(QrPng.FromText(PlanShareUrl));
+        }
+        catch (Exception qrEx)
+        {
+            _logger.LogWarning(qrEx, "QR-Code für WLAN-Plan konnte nicht erzeugt werden.");
+        }
+
+        var dialog = new PlanShareDialog(PlanShareUrl, qr, _planShare.ExtraUrls)
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
+        dialog.ShowDialog();
+        if (dialog.StopRequested)
+            StopPlanShare();
+    }
+
+    private void StopPlanShare()
+    {
+        _planShare.Stop();
+        IsPlanShareRunning = false;
+        PlanShareUrl = string.Empty;
+        OnPropertyChanged(nameof(TxtShareWlan));
     }
 
     private async Task<string> BuildPlanShareHtmlAsync(PlanShareQuery query)
@@ -1950,7 +1958,9 @@ public partial class MainViewModel : ObservableObject
 
         var anchor = query.Date ?? CurrentWeek.StartDate;
         var week = new WeekInfo(anchor);
-        var employees = _allEmployees.Where(e => e.IsActive).ToList();
+        var employees = Employees.Where(e => e.IsActive).ToList();
+        if (employees.Count == 0)
+            employees = _allEmployees.Where(e => e.IsActive).ToList();
         if (query.HasDateRange)
         {
             var (from, to) = PlanShareQuery.NormalizeRange(query.From!.Value, query.To!.Value);
@@ -1974,7 +1984,22 @@ public partial class MainViewModel : ObservableObject
 
         var start = week.StartDate.Date;
         var end = week.StartDate.AddDays(query.WeekCount * 7 - 1).Date;
-        var tasks = await _scheduleService.GetTasksForDateRangeAsync(start, end);
+        IReadOnlyList<WorkTask> tasks;
+        if (query.WeekCount == 1
+            && week.StartDate == CurrentWeek.StartDate
+            && CurrentViewMode == ScheduleViewMode.Week)
+        {
+            tasks = Tasks;
+        }
+        else if (query.WeekCount == 1)
+        {
+            tasks = await _scheduleService.GetTasksForWeekAsync(week);
+        }
+        else
+        {
+            tasks = await _scheduleService.GetTasksForDateRangeAsync(start, end);
+        }
+
         return PlanShareHost.BuildHtml(week, query.WeekCount, employees, tasks, query.PeopleIds, view: PlanShareView.Week, anchorDate: anchor);
     }
 
